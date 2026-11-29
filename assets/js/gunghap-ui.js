@@ -689,8 +689,8 @@
     setView('gunghap');
     track('invite_open', { mode: inv.mode });
     setTimeout(function () {
-      /* 보낸 사람 안내(초대 링크로 열렸어요…)부터 보이게 두고, 받는 사람은 B만 넣으면 된다 */
-      var target = ($('ghInviteNote') && !$('ghInviteNote').hidden) ? $('ghInviteNote') : $('ghForm');
+      /* 초대 안내는 폼 첫 줄에 있으므로 폼 머리로 내려가면 함께 보인다 */
+      var target = $('ghForm');
       if (!target) return;
       var y = target.getBoundingClientRect().top + window.pageYOffset - 76;
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
