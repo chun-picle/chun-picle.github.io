@@ -184,6 +184,21 @@ check_file("share.js 모듈", "assets/js/share.js",
 check_file("style.css 공유·초대 스타일", "assets/css/style.css",
            [".share-card", ".share-quote", ".share-two", ".share-privacy", ".invite-note"])
 
+# 카카오톡 공유 (2026-11-29): 앱 키 없이 navigator.share + 클립보드 폴백
+check_file("index.html 카카오톡 공유 버튼", "index.html",
+           ["inviteKakaoBtn", "soloQuoteKakaoBtn", "ghQuoteKakaoBtn", "btn-kakao",
+            "카카오톡으로 공유"])
+check_file("app.js 카카오톡 공유 배선", "assets/js/app.js",
+           ["function kakaoShare(", "navigator.share", "kakaoPayload", "kakaoCopyMessage",
+            "AbortError", "invite_kakao", "solo_quote_kakao"])
+check_file("gunghap-ui.js 카카오톡 공유 배선", "assets/js/gunghap-ui.js",
+           ["function kakaoShare(", "navigator.share", "kakaoPayload", "AbortError",
+            "gunghap_summary_kakao"])
+check_file("share.js 카카오톡 페이로드", "assets/js/share.js",
+           ["kakaoPayload", "canNativeShare", "kakaoCopyMessage", "clipboard"])
+check_file("style.css 카카오톡 버튼 스타일", "assets/css/style.css",
+           [".btn-kakao", "#FEE500", "#191919"])
+
 # 무료 오픈 모드 (2026-11-25): config 토글로 잠금/오픈을 갈아 끼운다
 check_file("config.js 무료 오픈 토글", "assets/js/config.js",
            ["freeOpen: true", "freeOpen: false", "maxCodeUses: 3", "priceLabel: '4,900원'",

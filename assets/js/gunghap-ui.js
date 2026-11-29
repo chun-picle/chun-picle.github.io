@@ -586,13 +586,42 @@
     if (!w) toast('팝업이 막혔어요. 요약을 복사해서 X에 붙여넣어 주세요.');
   }
 
+  /* 카카오톡 공유 (앱 키 없이) — 모바일은 OS 공유 시트, PC는 문구+링크 복사 */
+  function kakaoShare(o, trackName) {
+    var S = window.WolryeongShare;
+    if (!S || !o) return;
+    var p = S.kakaoPayload(o);
+    function copyForKakao() {
+      copyText(p.clipboard, S.kakaoCopyMessage());
+      if (trackName) track(trackName + '_copy', {});
+    }
+    if (S.canNativeShare() && navigator.share) {
+      try {
+        var res = navigator.share({ title: p.title, text: p.text, url: p.url });
+        if (res && typeof res.then === 'function') {
+          res.then(function () {
+            if (trackName) track(trackName, {});
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return; /* 사용자가 그냥 닫음 */
+            copyForKakao();
+          });
+        }
+        return;
+      } catch (e) {
+        /* 동기 예외(권한·정책) → 아래 복사 폴백 */
+      }
+    }
+    copyForKakao();
+  }
+
   function ghShareData() {
     var S = window.WolryeongShare;
     if (!S || !state.result) return null;
     var o = { score: state.result.score, band: state.result.band.title, mode: state.result.mode };
     return {
       preview: S.gunghapSummary(o),
-      full: S.gunghapSummary({ score: o.score, band: o.band, mode: o.mode, url: shareBase() })
+      full: S.gunghapSummary({ score: o.score, band: o.band, mode: o.mode, url: shareBase() }),
+      url: shareBase()
     };
   }
 
@@ -616,6 +645,14 @@
       if (!d) return;
       openX(d.full);
       track('gunghap_summary_x', { mode: state.mode });
+    });
+  }
+
+  if ($('ghQuoteKakaoBtn')) {
+    $('ghQuoteKakaoBtn').addEventListener('click', function () {
+      var d = ghShareData();
+      if (!d) return;
+      kakaoShare({ title: '우리 둘 돈궁합 결과', text: d.preview, url: d.url }, 'gunghap_summary_kakao');
     });
   }
 

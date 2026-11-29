@@ -1137,6 +1137,36 @@
     if (!w) toast('팝업이 막혔어요. 문구를 복사해서 X에 붙여넣어 주세요.');
   }
 
+  /* ---------- 카카오톡 공유 (앱 키 없이) ----------
+     모바일: OS 공유 시트(navigator.share)를 띄워 카톡으로 바로 보낸다.
+     PC·미지원·공유 실패: 문구+링크를 클립보드에 복사해 붙여넣게 안내한다(카드 미리보기). */
+  function kakaoShare(o, trackName) {
+    var S = window.WolryeongShare;
+    if (!S || !o) return;
+    var p = S.kakaoPayload(o);
+    function copyForKakao() {
+      copyText(p.clipboard, S.kakaoCopyMessage());
+      if (trackName) track(trackName + '_copy', {});
+    }
+    if (S.canNativeShare() && navigator.share) {
+      try {
+        var res = navigator.share({ title: p.title, text: p.text, url: p.url });
+        if (res && typeof res.then === 'function') {
+          res.then(function () {
+            if (trackName) track(trackName, {});
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return; /* 사용자가 그냥 닫음 */
+            copyForKakao();
+          });
+        }
+        return;
+      } catch (e) {
+        /* 동기 예외(권한·정책) → 아래 복사 폴백 */
+      }
+    }
+    copyForKakao();
+  }
+
   /* 1인 리포트의 공유 재료 — 초대 링크(내 사주 담김)와 팩폭 한 줄 */
   function soloShareData() {
     var S = window.WolryeongShare;
@@ -1151,7 +1181,8 @@
       url: url,
       quote: S.soloQuote({ ilju: ilju, keyword: kw }),
       quoteFull: S.soloQuote({ ilju: ilju, keyword: kw, url: url }),
-      invite: S.inviteText(url, 'lover')
+      invite: S.inviteText(url, 'lover'),
+      inviteBody: S.inviteText('', 'lover')
     };
   }
 
@@ -1179,6 +1210,14 @@
     });
   }
 
+  if ($('inviteKakaoBtn')) {
+    $('inviteKakaoBtn').addEventListener('click', function () {
+      var d = soloShareData();
+      if (!d) { toast('먼저 내 사주를 계산해 주세요.'); return; }
+      kakaoShare({ title: '나랑 결혼·동업하면 돈 벌까?', text: d.inviteBody, url: d.url }, 'invite_kakao');
+    });
+  }
+
   if ($('soloQuoteCopyBtn')) {
     $('soloQuoteCopyBtn').addEventListener('click', function () {
       var d = soloShareData();
@@ -1194,6 +1233,14 @@
       if (!d) { toast('먼저 내 사주를 계산해 주세요.'); return; }
       openX(d.quoteFull);
       track('solo_quote_x', {});
+    });
+  }
+
+  if ($('soloQuoteKakaoBtn')) {
+    $('soloQuoteKakaoBtn').addEventListener('click', function () {
+      var d = soloShareData();
+      if (!d) { toast('먼저 내 사주를 계산해 주세요.'); return; }
+      kakaoShare({ title: '내 돈사주 팩폭 한 줄', text: d.quote, url: d.url }, 'solo_quote_kakao');
     });
   }
 

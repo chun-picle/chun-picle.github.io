@@ -3,6 +3,7 @@
  *  - 1인 리포트: "내 돈사주 팩폭 한 줄" 복사 / X 공유
  *  - 1인 리포트: 내 생년월일시·성별을 담은 돈궁합 초대 링크 (?a=…)
  *  - 2인 궁합: 결과 요약 복사 / X 공유
+ *  - 카카오톡 공유: 앱 키 없이 OS 공유 시트(navigator.share) 또는 문구+링크 복사
  *  - 계산과 무관한 순수 함수만 둔다(DOM 없음) → tests/test_share.js로 검증.
  *  - 초대 링크에는 생년월일이 담기므로, 화면에서는 개인정보 안내를 함께 보여 준다.
  * ============================================================ */
@@ -63,14 +64,16 @@
     return b + '?a=' + code + (normMode(mode) === 'business' ? '&m=business' : '') + '#ghForm';
   }
 
-  /* 초대 링크 문구 — 연인·친구·동업자에게 그대로 던질 수 있는 한 덩어리 */
+  /* 초대 링크 문구 — 연인·친구·동업자에게 그대로 던질 수 있는 한 덩어리
+     url을 비우면 링크 없이 본문만 돌려준다(공유 시트에 링크를 따로 넘길 때). */
   function inviteText(url, mode) {
+    var link = url ? ' 👉 ' + url : '';
     if (normMode(mode) === 'business') {
       return '나랑 동업하면 돈 벌까, 아니면 돈 새는 구멍일까?\n'
-        + '내 사주는 이미 넣어놨음. 네 생일만 넣으면 우리 돈궁합 바로 나옴 👉 ' + url;
+        + '내 사주는 이미 넣어놨음. 네 생일만 넣으면 우리 돈궁합 바로 나옴' + link;
     }
     return '나랑 결혼(동업)하면 돈 벌까, 아니면 돈 새는 구멍일까?\n'
-      + '내 사주는 이미 넣어놨음. 네 생일만 넣으면 바로 확인됨 👉 ' + url;
+      + '내 사주는 이미 넣어놨음. 네 생일만 넣으면 바로 확인됨' + link;
   }
 
   /* 1인 리포트 팩폭 한 줄 — url을 주면 뒤에 붙는다(미리보기에서는 url 없이). */
@@ -102,6 +105,35 @@
     return 'https://x.com/intent/tweet?text=' + encodeURIComponent(String(text || ''));
   }
 
+  /* ---------- 카카오톡 공유 (앱 키 없이) ----------
+     카카오 SDK·앱 키 없이도 동작하도록 두 갈래로 나눈다.
+       · 모바일: navigator.share(OS 공유 시트)에 title/text/url을 넘긴다.
+       · PC·미지원: 문구+링크를 클립보드에 복사해 채팅창에 붙여넣게 안내한다.
+     링크를 붙여넣으면 og:title·og:description·assets/og-cover.png로 카드가 뜬다.
+     text에는 링크를 넣지 않고 url로 따로 넘겨, 공유 시트에서 링크가 두 번 찍히지 않게 한다. */
+  var KAKAO_TITLE = '월령 · 돈사주';
+
+  function kakaoPayload(o) {
+    o = o || {};
+    var title = o.title ? String(o.title) : KAKAO_TITLE;
+    var text = String(o.text == null ? '' : o.text).replace(/\s+$/, '');
+    var url = String(o.url == null ? '' : o.url).trim();
+    if (!text) text = title;
+    var clipboard = url && text.indexOf(url) < 0 ? text + '\n👉 ' + url : text;
+    return { title: title, text: text, url: url, clipboard: clipboard };
+  }
+
+  /* navigator.share 지원 여부 — 인자로 navigator를 받아 검사만 한다(테스트용) */
+  function canNativeShare(nav) {
+    var n = nav || (typeof navigator !== 'undefined' ? navigator : null);
+    return !!(n && typeof n.share === 'function');
+  }
+
+  /* PC에서 클립보드로 복사했을 때 띄우는 안내 */
+  function kakaoCopyMessage() {
+    return '카톡에 붙여넣을 문구+링크 복사 완료! 채팅창에 붙여넣으면 카드가 자동으로 뜹니다.';
+  }
+
   /* ?a=…&m=… 읽기 */
   function readInvite(search) {
     var s = String(search == null ? '' : search).replace(/^\?/, '');
@@ -128,6 +160,9 @@
     soloQuote: soloQuote,
     gunghapSummary: gunghapSummary,
     xIntent: xIntent,
+    kakaoPayload: kakaoPayload,
+    canNativeShare: canNativeShare,
+    kakaoCopyMessage: kakaoCopyMessage,
     readInvite: readInvite
   };
 

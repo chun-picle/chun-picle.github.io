@@ -9,6 +9,7 @@
  *  - 공유 문구 톤: 결혼/동업·돈 새는 구멍·링크 포함
  *  - 2인 궁합 요약 문구에 점수·구간은 있고 생년월일은 없다
  *  - X 인텐트는 텍스트만 인코딩해 담는다
+ *  - 카카오톡 공유 페이로드: 공유 시트용 본문에는 링크가 없고, 클립보드에는 링크가 붙는다(중복 없이)
  * ============================================================ */
 (function () {
   var out = [];
@@ -77,6 +78,10 @@
   ok('초대 문구에 링크', it.indexOf(url) >= 0);
   ok('초대 문구에 생일만 넣으라는 말', it.indexOf('생일만') >= 0);
   ok('동업 초대 문구', S.inviteText(url, 'business').indexOf('동업하면 돈 벌까') >= 0);
+  var itNoUrl = S.inviteText('', 'lover');
+  ok('링크 없는 초대 본문: http 없음', itNoUrl.indexOf('http') < 0);
+  ok('링크 없는 초대 본문: 👉 없음', itNoUrl.indexOf('👉') < 0);
+  ok('링크 없는 초대 본문: 결혼·동업 유지', itNoUrl.indexOf('결혼') >= 0 && itNoUrl.indexOf('동업') >= 0);
 
   /* ---- 6. 1인 팩폭 한 줄 ---- */
   var q = S.soloQuote({ ilju: '기축일주', keyword: '계약서를 의심하라', url: url });
@@ -107,6 +112,37 @@
   check('readInvite 모드', inv.mode, 'business');
   check('readInvite 잘못된 코드', S.readInvite('?a=bad'), null);
   check('readInvite 빈 쿼리', S.readInvite(''), null);
+
+  /* ---- 10. 카카오톡 공유 페이로드 ---- */
+  var kp = S.kakaoPayload({ title: '나랑 결혼·동업하면 돈 벌까?', text: itNoUrl, url: url });
+  check('카톡 제목 그대로', kp.title, '나랑 결혼·동업하면 돈 벌까?');
+  ok('카톡 공유 본문에는 링크 없음', kp.text.indexOf('http') < 0);
+  check('카톡 url 필드', kp.url, url);
+  ok('카톡 클립보드에 링크 붙음', kp.clipboard.indexOf(url) >= 0);
+  ok('카톡 클립보드에 본문 유지', kp.clipboard.indexOf('생일만') >= 0);
+  check('카톡 클립보드 링크는 한 번', kp.clipboard.split(url).length - 1, 1);
+
+  /* 본문에 이미 링크가 있으면 두 번 붙이지 않는다 */
+  var kp2 = S.kakaoPayload({ text: it, url: url });
+  check('이미 링크 있는 본문은 그대로', kp2.clipboard, it);
+  check('카톡 기본 제목', S.kakaoPayload({ text: 'x' }).title, '월령 · 돈사주');
+  check('본문 없으면 제목으로 대체', S.kakaoPayload({}).text, '월령 · 돈사주');
+  check('공유 시트 text는 끝 공백 제거', S.kakaoPayload({ text: 'a  ' }).text, 'a');
+  check('url 없으면 클립보드 = 본문', S.kakaoPayload({ text: 'a', url: '' }).clipboard, 'a');
+
+  /* 팩폭·궁합 문구도 그대로 페이로드로 쓸 수 있다 */
+  var kp3 = S.kakaoPayload({ text: S.soloQuote({ ilju: '기축일주', keyword: '계약서를 의심하라' }), url: url });
+  ok('팩폭 카톡 본문 링크 없음', kp3.text.indexOf('http') < 0);
+  ok('팩폭 카톡 클립보드 링크 있음', kp3.clipboard.indexOf(url) >= 0);
+  var kp4 = S.kakaoPayload({ text: S.gunghapSummary({ score: 78, band: '재물 상승 동맹' }), url: url });
+  ok('궁합 카톡 본문 점수', kp4.text.indexOf('78점') >= 0);
+
+  /* ---- 11. 공유 시트 지원 판별 ---- */
+  ok('navigator.share 있으면 지원', S.canNativeShare({ share: function () {} }));
+  ok('navigator.share 없으면 미지원', !S.canNativeShare({}));
+  ok('navigator 없으면 미지원', !S.canNativeShare(null));
+  ok('share가 함수 아니면 미지원', !S.canNativeShare({ share: 'yes' }));
+  ok('클립보드 안내 문구', S.kakaoCopyMessage().indexOf('붙여넣으면 카드가 자동으로 뜹니다') >= 0);
 
   out.push(fail === 0 ? 'ALL PASS' : ('FAILED: ' + fail));
 
