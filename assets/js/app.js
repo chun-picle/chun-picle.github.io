@@ -850,8 +850,32 @@
   bindCalendar();
 
   /* ---------- 폼 ---------- */
+  /* 스텝 위자드(wizard.js)가 마지막 단계가 아니면 제출을 막고 다음 단계로 넘긴다. */
+  function startWithTeaser(data) {
+    function go() {
+      var ok = run(data);
+      if (ok) {
+        setTimeout(function () {
+          var top = $('result').getBoundingClientRect().top + window.pageYOffset - 64;
+          window.scrollTo({ top: top, behavior: 'smooth' });
+        }, 60);
+      }
+    }
+    var F = window.WolryeongFunnel;
+    if (!F || !F.showTeaser) { go(); return; }
+    var preview = null;
+    try { preview = F.preview(data, state.gender); } catch (e) { preview = null; }
+    if (!preview) { go(); return; }
+    F.showTeaser(preview, go);
+  }
+
   $('birthForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    var W = window.WolryeongWizard;
+    if (W && W.isComplete && !W.isComplete()) {
+      W.next();
+      return;
+    }
     var dv = $('birthDate').value;
     if (!dv) { toast('생년월일을 넣어 주세요.'); $('birthDate').focus(); return; }
 
@@ -862,21 +886,16 @@
     var unknown = timeUnknown.checked || !$('birthTime').value;
     var tv = ($('birthTime').value || '12:00').split(':').map(Number);
 
-    var ok = run({
+    startWithTeaser({
       year: y, month: mo, day: d,
       hour: unknown ? null : tv[0],
       minute: unknown ? null : tv[1],
       timeUnknown: unknown
     });
-    if (ok) {
-      setTimeout(function () {
-        var top = $('result').getBoundingClientRect().top + window.pageYOffset - 64;
-        window.scrollTo({ top: top, behavior: 'smooth' });
-      }, 60);
-    }
   });
 
   $('recalcBtn').addEventListener('click', function () {
+    if (window.WolryeongWizard && window.WolryeongWizard.reset) window.WolryeongWizard.reset();
     var top = $('birthForm').getBoundingClientRect().top + window.pageYOffset - 80;
     window.scrollTo({ top: top, behavior: 'smooth' });
     $('birthDate').focus({ preventScroll: true });

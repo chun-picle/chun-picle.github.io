@@ -25,14 +25,19 @@ assets/js/content.js      해석 콘텐츠 (60갑자 일주, 일간, 오행, 십
 assets/js/report.js       원국 → 화면용 리포트 (원국 심층 해부·재물 구간·월별 등급·귀인 방위 계산)
 assets/js/config.js       ★ 결제 링크·가격·잠금 코드 (여기만 고치면 됨)
 assets/js/app.js          화면 로직 (폼·렌더·잠금·공유)
+assets/js/lunar.js        음력↔양력 변환 (1920~2040, 윤달) — build_lunar.py 자동 생성
+assets/js/funnel.js       결과 직전 도발 티저 (문구는 순수 함수 → 테스트 가능)
+assets/js/wizard.js       스텝형 대화 입력 위자드 + 인트로 웹툰 CTA + 음력 입력 UI
 assets/data/gunghap-content.json   ★ 2인 궁합 해석 문안 원본 (수지 확정본)
 assets/js/gunghap-content.js      위 JSON의 자동 생성 번들 (fetch 없이 로드)
 assets/js/gunghap.js      2인 궁합 계산 엔진 (천간합·지지합·충형파해·오행·십성·용신·2027 흐름)
 assets/js/gunghap-ui.js   2인 궁합 화면 (탭·입력·무료 미리보기·잠금·12개월 캘린더·공유)
 scripts/build_gunghap_content.py  ★ JSON → gunghap-content.js 번들 생성기
 scripts/build_seo.py      ★ 일주 60개 페이지 · sitemap · robots 생성기 (도메인 한 줄로 전체 치환)
+scripts/build_lunar.py    ★ 한국천문연구원 음력 데이터 → assets/js/lunar.js 생성·대조 검증
 tests/test_saju.js        계산 검증 테스트 (116개)
 tests/test_gunghap.js     궁합 검증 테스트 (명세서 QA 체크리스트)
+tests/test_v4.js          음력 변환·도발 티저 검증 테스트
 tests/run_tests.py        테스트 러너 (quickjs 또는 node)
 ```
 
@@ -240,12 +245,26 @@ Vercel 프로젝트 `wolryeong`(`prj_I83sMtmDhXrqdzfbgj29JnMLy1QH`)의 **Web Ana
 
 ---
 
+## 6-3. 2030 여성 타겟 웹툰·스텝 퍼널 (2026-11-30)
+
+첫 화면을 "입력 폼 + 보고서"에서 **다크 로판 웹툰 → 스텝 대화 → 도발 티저 → 리포트**로 바꿨다. 리포트 본문·계산·PDF·공유는 그대로다.
+
+- **인트로 웹툰** (`#top` `.webtoon`): `assets/img/intro-1|2.webp`(+jpg 폴백, 900×1350) 두 컷에 말풍선·자막을 얹고, `#wtSoloBtn`(내 돈사주 까보기) · `#wtGhBtn`(2인 돈궁합 보기) · `#wtSkipBtn`(스킵하고 바로 입력)을 둔다. `?a=…#ghForm` 초대 링크로 들어오면 `html.is-invite`로 웹툰을 접고 곧장 2인 궁합 입력으로 보낸다.
+- **스텝 위저드** (`#birthForm.wiz`, `wizard.js`): ①성별 → ②생년월일(양력/음력) → ③출생 시각(+모름) → ④돈 고민 7택. 상단 `#wizFill` 진행선·`#wizCount`·`← 이전`, Enter는 다음 단계. 마지막이 아니면 제출을 막는다(`WolryeongWizard.isComplete()`).
+- **음력 입력**: ②에서 '음력'을 고르면 연·월·일(윤달 포함) 셀렉트가 뜨고, `lunar.js`가 양력으로 바꿔 `#birthDate`에 넣는다. 화면에 "음력 1995.8.15 → 양력 1995.09.09로 계산합니다"를 표시한다. 계산 엔진은 늘 양력만 받는다.
+- **도발 티저** (`#teaser`, `funnel.js`): 제출 직후 약 2.1초. `teaserLines()`가 입력값으로 `"1995년생… 갑신일주군."` / `"네 차트 보니 화(火) 기운이 0개뿐이야. 돈이 어째서 거기서 새는지, 딱 하나 보이는데… ㅋ"`를 만든다. `#teaserSkip`·Esc·Enter로 즉시 리포트. 스크롤 잠금, 끝나면 결과로 이동.
+- **톤**: `#0D0C10` / `#C81E3A` / `#D4AF37` / `#F3EDE2`. 리포트 머리(`.result-head`)도 다크 표지로 바꿨고, 카톡 버튼은 기존 `#FEE500` 그대로다.
+- **인쇄**: `@media print`에서 `.webtoon`·`.teaser`·`.wt-cta`를 숨기고 기존 `#printDoc` A4 레이아웃을 유지한다.
+- 테스트: `tests/test_v4.js`(음력 변환 25건·왕복·티저 문구) + `run_tests.py` 정적 검사(웹툰·위저드·티저·이미지 자산).
+
+---
+
 ## 7. 알아둘 점
 
 - 입력값은 서버로 전송되지 않습니다. 마지막 입력과 열람 여부만 브라우저 localStorage에 저장됩니다.
 - 프리미엄 잠금은 화면상 블러 처리입니다. 정적으로 계산되는 콘텐츠라 소스를 보면 값이 보입니다(위 2번 참고).
 - 일주가 자정에 바뀌는 방식이라, 23:00~24:00 출생은 학파에 따라 하루 차이가 날 수 있습니다.
-- 음력 생일은 양력으로 변환해 입력해야 합니다.
+- 음력 생일은 입력 2단계에서 '음력'을 고르면 자동 변환됩니다(1920~2040, 윤달 포함). 양력으로 바꿔 넣어도 됩니다.
 - `contactEmail`은 문의 전용 메일(`wolryeong.saju@gmail.com`)로 설정되어 푸터·약관·라이선스 초과 안내에 표시됩니다.
 - `businessInfo`는 실제 판매 전에 채워 넣어야 합니다(현재 "사업자 정보 준비 중").
   통신판매업 신고가 필요한 경우 대표자 명의로 신고 후 그 번호를 넣으면 됩니다.

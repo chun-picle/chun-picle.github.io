@@ -689,7 +689,8 @@
     setView('gunghap');
     track('invite_open', { mode: inv.mode });
     setTimeout(function () {
-      var target = $('ghForm');
+      /* 보낸 사람 안내(초대 링크로 열렸어요…)부터 보이게 두고, 받는 사람은 B만 넣으면 된다 */
+      var target = ($('ghInviteNote') && !$('ghInviteNote').hidden) ? $('ghInviteNote') : $('ghForm');
       if (!target) return;
       var y = target.getBoundingClientRect().top + window.pageYOffset - 76;
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });

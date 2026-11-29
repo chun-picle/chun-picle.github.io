@@ -48,7 +48,7 @@ YEAR_LABEL = "2027 정미년"
 YEAR_SHORT = "丁未 · 2027"
 PUBLISH_DATE = "2026-11-24"          # 최초 발행일 (JSON-LD datePublished)
 BUILD_DATE = datetime.date.today().isoformat()   # 생성일 (sitemap lastmod, dateModified)
-CSS_VERSION = "20261129e"
+CSS_VERSION = "20261130a"
 CONTACT_EMAIL = "wolryeong.saju@gmail.com"   # 문의 메일 (사이트 푸터·약관과 동일)
 
 ROOT = Path(__file__).resolve().parent.parent

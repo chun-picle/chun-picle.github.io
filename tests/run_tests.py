@@ -30,6 +30,8 @@ ENGINE_FILES = [
     os.path.join(BASE, "assets", "js", "gunghap-content.js"),
     os.path.join(BASE, "assets", "js", "gunghap.js"),
     os.path.join(BASE, "assets", "js", "share.js"),
+    os.path.join(BASE, "assets", "js", "lunar.js"),
+    os.path.join(BASE, "assets", "js", "funnel.js"),
 ]
 
 fail = 0
@@ -89,6 +91,8 @@ run_js_suite("v3 고민처방·365일캘린더·PDF (test_v3.js)",
              os.path.join(BASE, "tests", "test_v3.js"), "__v3Text", "__v3Fail")
 run_js_suite("공유·초대 링크 (test_share.js)",
              os.path.join(BASE, "tests", "test_share.js"), "__shareText", "__shareFail")
+run_js_suite("v4 음력 변환·도발 티저 (test_v4.js)",
+             os.path.join(BASE, "tests", "test_v4.js"), "__v4Text", "__v4Fail")
 
 
 # 잠금 코드 보안: 데모 코드 흔적 제거 + 사용 횟수 제한 배선
@@ -241,6 +245,45 @@ check_file("printdoc.js 소장용 문서", "assets/js/printdoc.js",
 check_file("style.css v3·인쇄 A4", "assets/css/style.css",
            [".cn-head", ".cal365-grid", ".cal365-cell.is-good", "@media print", "@page",
             "break-inside: avoid", "#printDoc { display: block !important", ".pd-doc"])
+
+# v4 (2026-11-30): 2030 여성 타깃 웹툰 인트로 · 스텝 위저드 · 도발 티저 · 음력 입력
+check_file("index.html 웹툰 인트로", "index.html",
+           ["class=\"webtoon\"", "wt-panel-1", "wt-panel-2", "intro-1.webp", "intro-1.jpg",
+            "intro-2.webp", "intro-2.jpg",
+            "호오… 또 돈 때문에 밤잠 설치는 영혼이 왔군",
+            "벌어도 벌어도 통장이 비는 이유, 네 사주에 다 적혀 있는데",
+            "누구랑 결혼해야 집을 사고", "각오됐으면 생일만 내놔",
+            "내 돈사주 까보기", "2인 돈궁합 보기", "스킵하고 바로 입력",
+            "wtSoloBtn", "wtGhBtn", "wtSkipBtn"])
+check_file("index.html 스텝 위저드", "index.html",
+           ["wiz-step", "data-step=\"4\"", "wizFill", "wizCount", "wiz-back", "wiz-cal",
+            "wizLunar", "wizSolar", "lunarYear", "lunarMonth", "lunarDay",
+            "먼저, 그대의 성별부터 알려주지", "몇 년도 하늘 아래서 태어났지?",
+            "시각까지 알면 더 뼈 때리게 맞는데", "요즘 제일 급한 게 뭐야?"])
+check_file("index.html 도발 티저", "index.html",
+           ["id=\"teaser\"", "teaserL1", "teaserL2", "teaserL3", "teaserSkip", "命式",
+            "바로 보기"])
+check_file("lunar.js 음력 변환", "assets/js/lunar.js",
+           ["WolryeongLunar", "lunarToSolar", "solarToLunar", "leapMonth", "monthDays"])
+check_file("funnel.js 도발 티저", "assets/js/funnel.js",
+           ["WolryeongFunnel", "teaserLines", "showTeaser", "preview", "teaser_shown", "teaser_skip"])
+check_file("wizard.js 스텝 위저드", "assets/js/wizard.js",
+           ["WolryeongWizard", "wiz-step", "isComplete", "setCal", "lunarToSolar",
+            "wtSoloBtn", "wtGhBtn", "wtSkipBtn", "is-invite", "wizard_step"])
+check_file("app.js 위저드·티저 연결", "assets/js/app.js",
+           ["startWithTeaser", "WolryeongFunnel", "WolryeongWizard", "isComplete"])
+check_file("style.css v4 스타일", "assets/css/style.css",
+           [".webtoon", ".wt-panel", ".wt-line", ".wt-btn-main", ".wiz-track", ".wiz-step",
+            ".teaser", ".teaser-line", "html.is-invite .webtoon", ".result .result-head"])
+check_file("build_lunar.py 음력 데이터 생성", "scripts/build_lunar.py",
+           ["KOREAN_LUNAR_DATA", "lunarToSolar", "assets/js/lunar.js", "korean_lunar_calendar"])
+for _img in ("intro-1.webp", "intro-1.jpg", "intro-2.webp", "intro-2.jpg"):
+    _p = os.path.join(BASE, "assets", "img", _img)
+    if os.path.exists(_p) and os.path.getsize(_p) > 20000:
+        static_lines.append("PASS | 웹툰 이미지 %s" % _img)
+    else:
+        static_lines.append("FAIL | 웹툰 이미지 %s 없음/너무 작음" % _img)
+        fail += 1
 
 # GEO/AI 검색 최적화: llms.txt · robots.txt · 구조화 데이터
 check_file("llms.txt AI 검색 요약", "llms.txt",
