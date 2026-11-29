@@ -229,8 +229,14 @@ Vercel 프로젝트 `wolryeong`(`prj_I83sMtmDhXrqdzfbgj29JnMLy1QH`)의 **Web Ana
   - `a` = `YYYYMMDD-HHMM-성별(f|m)`, 시각을 모르면 `YYYYMMDD-성별` (예: `19871201-f`)
   - `m=business` 이면 동업·거래처 모드로 열림. 진입 시 A 칸 자동 채움 + `#ghInviteNote` 안내 후 B 입력만 남김.
 - **2인 결과 하단**: `#ghQuotePreview` / `#ghShareBtn`(요약 복사) / `#ghQuoteXBtn`(X). 점수·구간만 나가고 생년월일은 링크에 담기지 않음.
+- **카카오톡 공유 (2026-11-29)**: `#inviteKakaoBtn`(초대 링크) · `#soloQuoteKakaoBtn`(팩폭 한 줄) · `#ghQuoteKakaoBtn`(2인 요약).
+  - 카카오 앱 키·SDK 없이 동작한다(유지비 0원, 계정 노출 없음).
+  - 모바일(아이폰·안드로이드·아이패드 터치): `navigator.share`로 OS 공유 시트 → 카톡 선택. `text`에는 링크를 넣지 않고 `url`을 따로 넘겨 링크가 두 번 찍히지 않게 한다.
+  - PC·미지원·공유 실패: 문구+링크를 클립보드에 복사하고 "카톡에 붙여넣을 문구+링크 복사 완료! …" 토스트. 붙여넣으면 OG 카드 미리보기가 뜬다.
+  - **PC에서 공유 시트를 쓰지 않는 이유**: 윈도우 크롬도 `navigator.share`가 있지만 윈도우 공유 창에는 카톡이 없어 막다른 길이 된다. 그래서 `share.js의 isMobileBrowser()`로 모바일만 공유 시트를 쓴다(아이패드는 `maxTouchPoints`+`pointer: coarse`로 판별).
+  - 취소(`AbortError`)는 복사 폴백 없이 조용히 끝난다. 스타일은 `.btn-kakao`(#FEE500 바탕·#191919 글자, 결제 링크와 공통 클래스).
 - **OG/트위터 메타**: 포지션 문구(돈·사업·계약·부동산 & 부부·동업 돈 궁합)와 `assets/og-cover.png`(1200×630). X는 링크 카드를 URL 단위로 캐시하므로, **이미 올린 트윗의 카드는 갱신되지 않는다** — 새로 올리는 링크부터 새 카드가 붙는다.
-- 테스트: `tests/test_share.js`(인코딩 왕복·잘못된 코드·문구 톤·X 인텐트) + `run_tests.py` 정적 검사.
+- 테스트: `tests/test_share.js`(인코딩 왕복·잘못된 코드·문구 톤·X 인텐트·카톡 페이로드·모바일 판별) + `run_tests.py` 정적 검사.
 
 ---
 
