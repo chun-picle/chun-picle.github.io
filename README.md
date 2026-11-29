@@ -259,6 +259,28 @@ Vercel 프로젝트 `wolryeong`(`prj_I83sMtmDhXrqdzfbgj29JnMLy1QH`)의 **Web Ana
 
 ---
 
+## 6-4. v5 — 전체 다크 통일 · 성별 사주가 · 잡지 PDF (2026-11-30)
+
+v4에서 앞단(웹툰·위저드·티저)만 밤이던 톤을 **리포트·폼·표·FAQ·약관·결제까지 전부** `#0D0C10` 계열로 통일하고,
+본문 중간에 성별에 맞는 **사주가(四柱家) 일러스트 컷 + 말풍선**, PDF를 **매거진 한 권**으로 바꿨다.
+
+- **다크 통일**: `assets/css/style.css`의 `:root` 팔레트를 밤으로 교체(`--bg #0D0C10`, `--card #141219`, `--ink #EAE4D8`,
+  골드 `#D4AF37`·크림슨 `#C81E3A`). 카드·표(원국·대운·365일 캘린더)·배지·입력·모달·토스트를 같은 톤으로 다시 잡았고,
+  `color-scheme: dark`로 날짜·시간 피커까지 어둡게. 카톡 `#FEE500`·굼로드 `#FF90E8`만 브랜드 색으로 유지.
+- **성별 사주가 분기** (`assets/js/cuts.js` + `assets/js/teller.js`):
+  - 여성 선택 → **남자 사주가** (`intro-1`·`intro-2`), 남성 선택 → **여자 사주가** (`assets/img/intro-f.webp|jpg`, 900×1350).
+  - 선택 즉시 ①인트로 웹툰 두 컷의 그림·대사·alt ②티저 얼굴(`#teaserFace`)·라벨 ③본문 컷의 얼굴·이름이 함께 바뀐다.
+  - 티저 문구도 갈린다(`funnel.js` `teaserLines`: `gender:'m'`이면 여자 사주가 목소리). 성별을 안 넘기면 v4 문구 그대로.
+- **본문 중간 컷** (`#cutLeak`·`#cutContract`·`#cutEstate`·`#cutGunghap`): 사주가 그림 + 말풍선. 문구는 고정이 아니라
+  계산값(돈 새는 구멍 제목, `rep.wealth.best` 달, 용신 오행·방위, 궁합 `weakestName`)을 넣어 만든다(`cuts.js`).
+- **매거진 PDF** (`printdoc.js` + `@media print`): 표지(마스트헤드 `月令 · PRIVATE WEALTH EDITION`, 풀쿼트, 사주가 표지컷) →
+  명식 → 맞춤 처방 → 돈 새는 구멍(일러스트) → 4대 영역(부동산 컷·풀쿼트) → 12개월(네 구간 카드) → 365일 + 콜로폰.
+  한 장(`.pd-sheet`)이 A4 한 페이지이고, 인쇄에서 `main`을 통째로 숨겨 `#printDoc`만 찍는다.
+- **테스트**: `tests/test_v5.js`(성별 분기·티저 목소리·컷 문구 데이터·PDF 7장 구조) + `run_tests.py`에 엔진 파일(`cuts.js`,`teller.js`) 등록.
+- **인쇄 팁**: 다크 지면이라 「배경 그래픽」을 켜야 그대로 나온다(Chrome 인쇄 기본값). PDF는 `@page { size: A4; margin: 0 }`.
+
+---
+
 ## 7. 알아둘 점
 
 - 입력값은 서버로 전송되지 않습니다. 마지막 입력과 열람 여부만 브라우저 localStorage에 저장됩니다.

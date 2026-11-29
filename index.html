@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261130a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261130b">
 <link rel="preload" as="image" href="assets/img/intro-1.webp" type="image/webp" fetchpriority="high">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
@@ -168,25 +168,25 @@ window.wolryeongTrack = function (name, data) {
       <div class="wt-panels">
         <figure class="wt-panel wt-panel-1">
           <picture>
-            <source srcset="assets/img/intro-1.webp" type="image/webp">
-            <img src="assets/img/intro-1.jpg" alt="검은 예복을 입은 남자가 붉은 인연의 실과 엽전을 쥐고 사주를 읽는 웹툰 컷" width="900" height="1350" loading="eager" fetchpriority="high" decoding="async">
+            <source id="wtSrc1" srcset="assets/img/intro-1.webp" type="image/webp">
+            <img id="wtImg1" src="assets/img/intro-1.jpg" alt="검은 예복을 입은 남자가 붉은 인연의 실과 엽전을 쥐고 사주를 읽는 웹툰 컷" width="900" height="1350" loading="eager" fetchpriority="high" decoding="async">
           </picture>
           <figcaption class="wt-caption">
             <p class="wt-cut-no">CUT 01</p>
-            <p class="wt-line">“호오… 또 돈 때문에 밤잠 설치는 영혼이 왔군.”</p>
-            <p class="wt-sub">“벌어도 벌어도 통장이 비는 이유, 네 사주에 다 적혀 있는데.”</p>
+            <p class="wt-line" id="wtLine1">“호오… 또 돈 때문에 밤잠 설치는 영혼이 왔군.”</p>
+            <p class="wt-sub" id="wtSub1">“벌어도 벌어도 통장이 비는 이유, 네 사주에 다 적혀 있는데.”</p>
           </figcaption>
         </figure>
 
         <figure class="wt-panel wt-panel-2">
           <picture>
-            <source srcset="assets/img/intro-2.webp" type="image/webp">
-            <img src="assets/img/intro-2.jpg" alt="어두운 방에서 금빛 사주 판을 내려다보는 남자의 웹툰 컷" width="900" height="1350" loading="lazy" decoding="async">
+            <source id="wtSrc2" srcset="assets/img/intro-2.webp" type="image/webp">
+            <img id="wtImg2" class="is-alt" src="assets/img/intro-2.jpg" alt="어두운 방에서 금빛 사주 판을 내려다보는 남자의 웹툰 컷" width="900" height="1350" loading="lazy" decoding="async">
           </picture>
           <figcaption class="wt-caption">
             <p class="wt-cut-no">CUT 02</p>
-            <p class="wt-line">“누구랑 결혼해야 집을 사고, 언제 도장 찍어야 돈이 붙는지—”</p>
-            <p class="wt-sub">“각오됐으면 생일만 내놔. 싹 다 까발려 줄게.”</p>
+            <p class="wt-line" id="wtLine2">“누구랑 결혼해야 집을 사고, 언제 도장 찍어야 돈이 붙는지—”</p>
+            <p class="wt-sub" id="wtSub2">“각오됐으면 생일만 내놔. 싹 다 까발려 줄게.”</p>
           </figcaption>
         </figure>
       </div>
@@ -590,13 +590,52 @@ window.wolryeongTrack = function (name, data) {
         <div class="section">
           <h3 class="section-title">2027년 4대 재물 영역 <span class="tag">돈·사업</span></h3>
           <p class="section-sub">현금흐름·투자, 사업·수익모델, 계약·문서·리스크, 부동산·자산 증식 — 네 갈래로 2027 정미년을 풉니다. 부동산에는 내게 부족한 기운으로 고르는 방위·입지(배산임수)를 전국 6권역(수도권·부산·경남·대구·경북·대전·충청·광주·전라·강원·제주) 실제 동네까지 콕 집어 실었습니다.</p>
+          <div class="cut-block is-reverse" id="cutContract" data-cut="contract">
+            <figure class="cut-fig">
+              <picture>
+                <source srcset="assets/img/cut-contract.webp" type="image/webp">
+                <img class="cut-img" src="assets/img/cut-contract.jpg" alt="붉은 인장이 찍힌 검은 계약서와 도장 — 2027 계약·문서의 컷" width="720" height="900" loading="lazy" decoding="async">
+              </picture>
+              <figcaption class="cut-figcap">CUT 02 <i>계약·문서</i></figcaption>
+            </figure>
+            <div class="teller-bubble">
+              <p class="tb-who"><span class="tb-face"><img data-teller-face src="assets/img/intro-1.jpg" alt="" width="52" height="52"></span><span class="tb-name" data-teller-name>월령 사주가</span></p>
+              <p class="tb-line" id="cutContractLine"></p>
+            </div>
+          </div>
           <div class="domain-grid" id="domainGrid"></div>
+          <div class="cut-block" id="cutEstate" data-cut="estate">
+            <figure class="cut-fig">
+              <picture>
+                <source srcset="assets/img/cut-realestate.webp" type="image/webp">
+                <img class="cut-img" src="assets/img/cut-realestate.jpg" alt="달빛 아래 산과 강, 도시, 황금 나침반이 겹친 부동산 입지 컷" width="822" height="900" loading="lazy" decoding="async">
+              </picture>
+              <figcaption class="cut-figcap">CUT 03 <i>부동산·입지</i></figcaption>
+            </figure>
+            <div class="teller-bubble">
+              <p class="tb-who"><span class="tb-face"><img data-teller-face src="assets/img/intro-1.jpg" alt="" width="52" height="52"></span><span class="tb-name" data-teller-name>월령 사주가</span></p>
+              <p class="tb-line" id="cutEstateLine"></p>
+            </div>
+          </div>
         </div>
 
         <!-- 3-1. 돈 새는 구멍 & 보완 전략 -->
         <div class="section" id="leakFixSection">
           <h3 class="section-title">돈 새는 구멍 &amp; 현실 보완 전략 <span class="tag">보완</span></h3>
           <p class="section-sub">사주에서 돈이 새고 계약이 꼬이는 자리를 짚고, 계약 방식·정산 규칙·역할 분담·피해야 할 거래까지 현실적인 말로 적었습니다.</p>
+          <div class="cut-block" id="cutLeak" data-cut="leak">
+            <figure class="cut-fig">
+              <picture>
+                <source srcset="assets/img/cut-money-leak.webp" type="image/webp">
+                <img class="cut-img" src="assets/img/cut-money-leak.jpg" alt="검은 예복의 사주가가 황금 저울과 엽전, 붉은 실 사이에서 돈이 새는 자리를 짚는 컷" width="720" height="900" loading="lazy" decoding="async">
+              </picture>
+              <figcaption class="cut-figcap">CUT 01 <i>돈 새는 구멍</i></figcaption>
+            </figure>
+            <div class="teller-bubble">
+              <p class="tb-who"><span class="tb-face"><img data-teller-face src="assets/img/intro-1.jpg" alt="" width="52" height="52"></span><span class="tb-name" data-teller-name>월령 사주가</span></p>
+              <p class="tb-line" id="cutLeakLine"></p>
+            </div>
+          </div>
           <div class="card plain">
             <p class="body-text" id="leakLead"></p>
             <div class="leak-grid" id="leakGrid"></div>
@@ -826,6 +865,19 @@ window.wolryeongTrack = function (name, data) {
         <div class="section">
           <h3 class="section-title">돈 궁합 보완 처방 <span class="tag">처방</span></h3>
           <p class="section-sub">두 사람 조합에서 생기는 돈·계약 리스크를 짚고, 역할 분담·자금·지분·정산 규칙·부동산 결정 방식과 함께 살 집·사무실의 방위·입지까지 실제 권역으로 콕 집어 적었습니다.</p>
+          <div class="cut-block is-reverse" id="cutGunghap" data-cut="gunghap">
+            <figure class="cut-fig">
+              <picture>
+                <source srcset="assets/img/cut-money-leak.webp" type="image/webp">
+                <img class="cut-img" src="assets/img/cut-money-leak.jpg" alt="두 사람의 돈 흐름을 저울에 올린 사주가 — 2인 돈궁합 컷" width="720" height="900" loading="lazy" decoding="async">
+              </picture>
+              <figcaption class="cut-figcap">CUT 04 <i>2인 돈궁합</i></figcaption>
+            </figure>
+            <div class="teller-bubble">
+              <p class="tb-who"><span class="tb-face"><img data-teller-face src="assets/img/intro-1.jpg" alt="" width="52" height="52"></span><span class="tb-name" data-teller-name>월령 사주가</span></p>
+              <p class="tb-line" id="cutGunghapLine"></p>
+            </div>
+          </div>
           <div class="card plain">
             <p class="body-text" id="ghPrescriptionLead"></p>
             <div class="divider"></div>
@@ -1100,7 +1152,8 @@ window.wolryeongTrack = function (name, data) {
 <div class="teaser" id="teaser" hidden role="dialog" aria-modal="true" aria-label="사주 명식 해독 중">
   <div class="teaser-scan" aria-hidden="true"></div>
   <div class="teaser-box">
-    <p class="teaser-k">命式 · 해독 중</p>
+    <div class="teaser-face" id="teaserFace" hidden><img id="teaserFaceImg" src="assets/img/intro-1.jpg" alt="" width="78" height="78"></div>
+    <p class="teaser-k" id="teaserK">命式 · 해독 중</p>
     <p class="teaser-line" id="teaserL1"></p>
     <p class="teaser-line teaser-line-2" id="teaserL2"></p>
     <p class="teaser-line teaser-line-3" id="teaserL3"></p>
@@ -1112,21 +1165,23 @@ window.wolryeongTrack = function (name, data) {
 <!-- PDF 소장용 문서 — 화면에서는 숨김, @media print 에서만 보인다 -->
 <div id="printDoc" aria-hidden="true"></div>
 
-<script src="assets/js/solar-terms.js?v=20261130a"></script>
-<script src="assets/js/saju-core.js?v=20261130a"></script>
-<script src="assets/js/content.js?v=20261130a"></script>
-<script src="assets/js/report.js?v=20261130a"></script>
-<script src="assets/js/concern.js?v=20261130a"></script>
-<script src="assets/js/calendar365.js?v=20261130a"></script>
-<script src="assets/js/printdoc.js?v=20261130a"></script>
-<script src="assets/js/config.js?v=20261130a"></script>
-<script src="assets/js/share.js?v=20261130a"></script>
-<script src="assets/js/app.js?v=20261130a"></script>
-<script src="assets/js/gunghap-content.js?v=20261130a"></script>
-<script src="assets/js/gunghap.js?v=20261130a"></script>
-<script src="assets/js/gunghap-ui.js?v=20261130a"></script>
-<script src="assets/js/lunar.js?v=20261130a"></script>
-<script src="assets/js/funnel.js?v=20261130a"></script>
-<script src="assets/js/wizard.js?v=20261130a"></script>
+<script src="assets/js/solar-terms.js?v=20261130b"></script>
+<script src="assets/js/saju-core.js?v=20261130b"></script>
+<script src="assets/js/content.js?v=20261130b"></script>
+<script src="assets/js/report.js?v=20261130b"></script>
+<script src="assets/js/concern.js?v=20261130b"></script>
+<script src="assets/js/calendar365.js?v=20261130b"></script>
+<script src="assets/js/printdoc.js?v=20261130b"></script>
+<script src="assets/js/config.js?v=20261130b"></script>
+<script src="assets/js/share.js?v=20261130b"></script>
+<script src="assets/js/app.js?v=20261130b"></script>
+<script src="assets/js/gunghap-content.js?v=20261130b"></script>
+<script src="assets/js/gunghap.js?v=20261130b"></script>
+<script src="assets/js/gunghap-ui.js?v=20261130b"></script>
+<script src="assets/js/lunar.js?v=20261130b"></script>
+<script src="assets/js/funnel.js?v=20261130b"></script>
+<script src="assets/js/wizard.js?v=20261130b"></script>
+<script src="assets/js/cuts.js?v=20261130b"></script>
+<script src="assets/js/teller.js?v=20261130b"></script>
 </body>
 </html>

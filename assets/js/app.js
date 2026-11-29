@@ -78,6 +78,10 @@
       b.classList.add('is-on');
       b.setAttribute('aria-checked', 'true');
       state.gender = b.getAttribute('data-gender');
+      /* 성별에 따라 사주가가 갈린다 — 웹툰 컷·티저 얼굴·본문 말풍선 */
+      if (window.WolryeongTeller) window.WolryeongTeller.apply(state.gender);
+      if (state.report && window.WolryeongTeller) window.WolryeongTeller.fillSolo(state.report);
+      track('gender_select', { gender: state.gender });
     });
   });
 
@@ -772,6 +776,11 @@
        freeOpen이면 처음부터 심층 리포트 전체를 그린다. */
     if (state.unlocked) renderPremium(rep);
     applyLock();
+    /* 본문 중간 컷 — 성별에 맞는 사주가로 갈아 끼우고 말풍선을 계산값으로 채운다 */
+    if (window.WolryeongTeller) {
+      window.WolryeongTeller.apply(state.gender);
+      window.WolryeongTeller.fillSolo(rep);
+    }
 
     $('result').hidden = false;
     if ($('reportActions')) $('reportActions').hidden = false;
@@ -863,6 +872,8 @@
     }
     var F = window.WolryeongFunnel;
     if (!F || !F.showTeaser) { go(); return; }
+    /* 티저에 사주가 얼굴을 먼저 세팅 (여성 사용자 → 남자 사주가, 남성 → 여자 사주가) */
+    if (window.WolryeongTeller) window.WolryeongTeller.prepareTeaser(state.gender);
     var preview = null;
     try { preview = F.preview(data, state.gender); } catch (e) { preview = null; }
     if (!preview) { go(); return; }

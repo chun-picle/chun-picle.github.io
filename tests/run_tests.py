@@ -32,6 +32,8 @@ ENGINE_FILES = [
     os.path.join(BASE, "assets", "js", "share.js"),
     os.path.join(BASE, "assets", "js", "lunar.js"),
     os.path.join(BASE, "assets", "js", "funnel.js"),
+    os.path.join(BASE, "assets", "js", "cuts.js"),
+    os.path.join(BASE, "assets", "js", "teller.js"),
 ]
 
 fail = 0
@@ -93,6 +95,8 @@ run_js_suite("공유·초대 링크 (test_share.js)",
              os.path.join(BASE, "tests", "test_share.js"), "__shareText", "__shareFail")
 run_js_suite("v4 음력 변환·도발 티저 (test_v4.js)",
              os.path.join(BASE, "tests", "test_v4.js"), "__v4Text", "__v4Fail")
+run_js_suite("v5 다크·성별 티저·잡지 PDF (test_v5.js)",
+             os.path.join(BASE, "tests", "test_v5.js"), "__v5Text", "__v5Fail")
 
 
 # 잠금 코드 보안: 데모 코드 흔적 제거 + 사용 횟수 제한 배선

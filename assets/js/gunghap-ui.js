@@ -398,6 +398,9 @@
     $('ghClosingLabel').textContent = res.mode === 'business' ? '2027년, 두 사람의 돈' : '2027년, 두 사람의 재물';
     $('ghClosing').textContent = res.closing;
     $('ghDisclaimer').textContent = '* ' + res.disclaimer;
+
+    /* 보완 처방 앞 일러스트 컷 — 가장 약한 축을 사주가 목소리로 짚는다 */
+    if (window.WolryeongTeller) window.WolryeongTeller.fillGunghap(res);
   }
 
   function linkItem(title, text, where) {
