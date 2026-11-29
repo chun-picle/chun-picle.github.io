@@ -759,6 +759,36 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .share-section { padding-bottom: 10px; }
 .share-ico { font-size: 15px; }
 
+/* ---------- 공유·초대 (바이럴) ---------- */
+.share-card { display: grid; gap: 10px; }
+.share-card .divider { margin: 6px 0; }
+.share-quote {
+  font-family: var(--serif);
+  font-size: 15px; line-height: 1.75; color: var(--ink);
+  background: rgba(176, 138, 79, .08);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 12px 14px;
+  word-break: keep-all;
+}
+.share-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.share-privacy {
+  font-size: 12px; line-height: 1.65; color: var(--ink-3);
+  padding-top: 2px;
+}
+.invite-note {
+  margin-top: 14px; padding: 11px 13px;
+  border-radius: 10px;
+  background: rgba(46, 93, 80, .08);
+  border: 1px solid rgba(46, 93, 80, .22);
+  color: var(--jade);
+  font-size: 13px; line-height: 1.65;
+}
+@media (max-width: 380px) {
+  .share-two { grid-template-columns: 1fr; }
+  .share-quote { font-size: 14px; }
+}
+
 /* ---------- how / faq ---------- */
 .how, .faq {
   max-width: 780px; margin: 0 auto; padding: 56px 20px 0;

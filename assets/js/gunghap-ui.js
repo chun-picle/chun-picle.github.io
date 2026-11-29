@@ -208,6 +208,8 @@
     }
 
     if ($('ghDisclaimerTop')) $('ghDisclaimerTop').textContent = '* ' + (window.GUNGHAP_CONTENT.meta || {}).disclaimer;
+
+    renderGhShare();
   }
 
   /* 결제 전 자리표시자 — 축 이름만 보이고 점수·해석은 없다 */
@@ -554,23 +556,66 @@
   }
 
   /* ---------- 공유 (점수·구간만) ---------- */
+  function shareBase() {
+    return (location.origin + location.pathname).replace(/[?#].*$/, '');
+  }
+
+  function copyText(text, okMsg) {
+    if (!text) return;
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast(text); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function openX(text) {
+    if (!text || !window.WolryeongShare) return;
+    var w = window.open(window.WolryeongShare.xIntent(text), '_blank', 'noopener');
+    if (!w) toast('팝업이 막혔어요. 요약을 복사해서 X에 붙여넣어 주세요.');
+  }
+
+  function ghShareData() {
+    var S = window.WolryeongShare;
+    if (!S || !state.result) return null;
+    var o = { score: state.result.score, band: state.result.band.title, mode: state.result.mode };
+    return {
+      preview: S.gunghapSummary(o),
+      full: S.gunghapSummary({ score: o.score, band: o.band, mode: o.mode, url: shareBase() })
+    };
+  }
+
+  function renderGhShare() {
+    var d = ghShareData();
+    if (d && $('ghQuotePreview')) $('ghQuotePreview').textContent = d.preview;
+  }
+
   if ($('ghShareBtn')) {
     $('ghShareBtn').addEventListener('click', function () {
-      if (!state.result) return;
-      var payload = {
-        title: '월령 궁합 — 두 사람의 2027년',
-        text: state.result.share,
-        url: location.origin + location.pathname
-      };
-      if (navigator.share) {
-        navigator.share(payload).catch(function () {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload.text + ' ' + payload.url)
-          .then(function () { toast('결과를 복사했어요.'); })
-          .catch(function () { toast(payload.text); });
-      } else {
-        toast(payload.text);
-      }
+      var d = ghShareData();
+      if (!d) return;
+      copyText(d.full, '우리 돈궁합 요약을 복사했어요. 상대에게 붙여넣기만 하면 됩니다.');
+      track('gunghap_summary_copy', { mode: state.mode });
+    });
+  }
+
+  if ($('ghQuoteXBtn')) {
+    $('ghQuoteXBtn').addEventListener('click', function () {
+      var d = ghShareData();
+      if (!d) return;
+      openX(d.full);
+      track('gunghap_summary_x', { mode: state.mode });
     });
   }
 
@@ -581,10 +626,46 @@
     if ($('ghLockPriceOff')) $('ghLockPriceOff').textContent = c.discountLabel || '';
   })();
 
+  /* ---------- 초대 링크(?a=…)로 들어온 경우 ----------
+     친구가 보낸 링크에는 보낸 사람(A)의 생년월일시·성별이 담겨 있다.
+     A 칸을 자동으로 채우고 2인 궁합 화면을 열어, 받은 사람은 B만 넣으면 된다. */
+  function applyInvite() {
+    var S = window.WolryeongShare;
+    if (!S || !$('ghDateA')) return false;
+    var inv = S.readInvite(location.search);
+    if (!inv) return false;
+    prefillA(inv.person);
+    if (inv.mode === 'business') {
+      state.mode = 'business';
+      Array.prototype.forEach.call(document.querySelectorAll('.mode-seg'), function (x) {
+        var on = x.getAttribute('data-mode') === 'business';
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      if ($('ghModeHelp')) $('ghModeHelp').textContent = MODE_HELP.business;
+    }
+    if ($('ghInviteNote')) {
+      $('ghInviteNote').hidden = false;
+      $('ghInviteNote').textContent = '초대 링크로 열렸어요. ' + (inv.mode === 'business' ? '동업·거래처' : '부부·커플')
+        + ' 모드로 A(보낸 사람) 사주가 이미 들어가 있습니다. B(상대방) 생일만 넣으면 바로 계산됩니다.';
+    }
+    setView('gunghap');
+    track('invite_open', { mode: inv.mode });
+    setTimeout(function () {
+      var target = $('ghForm');
+      if (!target) return;
+      var y = target.getBoundingClientRect().top + window.pageYOffset - 76;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      if ($('ghDateB')) $('ghDateB').focus({ preventScroll: true });
+    }, 120);
+    return true;
+  }
+
   /* ---------- 초기화 ---------- */
   state.unlocked = isFreeOpen() || savedUnlocked();
   setUnlocked(state.unlocked);
   setView('solo');
+  applyInvite();
 
   window.GunghapUI = {
     state: state,

@@ -29,6 +29,7 @@ ENGINE_FILES = [
     os.path.join(BASE, "assets", "js", "printdoc.js"),
     os.path.join(BASE, "assets", "js", "gunghap-content.js"),
     os.path.join(BASE, "assets", "js", "gunghap.js"),
+    os.path.join(BASE, "assets", "js", "share.js"),
 ]
 
 fail = 0
@@ -86,6 +87,8 @@ run_js_suite("2인 궁합 엔진 (test_gunghap.js)",
              os.path.join(BASE, "tests", "test_gunghap.js"), "__ghText", "__ghFail")
 run_js_suite("v3 고민처방·365일캘린더·PDF (test_v3.js)",
              os.path.join(BASE, "tests", "test_v3.js"), "__v3Text", "__v3Fail")
+run_js_suite("공유·초대 링크 (test_share.js)",
+             os.path.join(BASE, "tests", "test_share.js"), "__shareText", "__shareFail")
 
 
 # 잠금 코드 보안: 데모 코드 흔적 제거 + 사용 횟수 제한 배선
@@ -159,6 +162,27 @@ check_file("app.js 전환 이벤트", "assets/js/app.js",
             "typeof window.wolryeongTrack === 'function'"])
 check_file("gunghap-ui.js 전환 이벤트", "assets/js/gunghap-ui.js",
            ["gate_a_to_gunghap", "gunghap_free_preview"])
+
+# 공유·초대 (2026-11-29): OG 정합화 · 팩폭 복사 · 돈궁합 초대 링크
+check_file("index.html OG·트위터 정합화", "index.html",
+           ['property="og:title"', 'property="og:description"', 'name="twitter:title"',
+            'name="twitter:description"', "부부·동업 돈 궁합", "돈 새는 구멍",
+            'property="og:site_name"'],
+           ["절기로 읽는 정밀 만세력", "2027 재물운과 월별 운세는 리포트로"])
+check_file("index.html 공유·초대 버튼", "index.html",
+           ["inviteCopyBtn", "inviteXBtn", "soloQuoteCopyBtn", "soloQuoteXBtn", "soloQuotePreview",
+            "ghQuotePreview", "ghQuoteXBtn", "ghShareBtn", "ghInviteNote", "shareBtn",
+            "나랑 결혼·동업하면 돈 버는지", "내 사주로 돈궁합 초대 링크 복사", "share.js"])
+check_file("app.js 공유·초대 배선", "assets/js/app.js",
+           ["soloShareData", "inviteUrl", "inviteText", "soloQuote", "xIntent",
+            "invite_copy", "solo_quote_copy", "share_plain"])
+check_file("gunghap-ui.js 초대 링크 진입·궁합 공유", "assets/js/gunghap-ui.js",
+           ["applyInvite", "readInvite", "gunghapSummary", "ghQuotePreview", "invite_open"])
+check_file("share.js 모듈", "assets/js/share.js",
+           ["encodePerson", "decodePerson", "inviteUrl", "inviteText", "soloQuote",
+            "gunghapSummary", "xIntent", "readInvite", "?a="])
+check_file("style.css 공유·초대 스타일", "assets/css/style.css",
+           [".share-card", ".share-quote", ".share-two", ".share-privacy", ".invite-note"])
 
 # 무료 오픈 모드 (2026-11-25): config 토글로 잠금/오픈을 갈아 끼운다
 check_file("config.js 무료 오픈 토글", "assets/js/config.js",

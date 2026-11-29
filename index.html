@@ -3,23 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>월령 · 2027 돈·사업·계약·부동산 사주 | 재물 사주 &amp; 돈 궁합</title>
-<meta name="description" content="절기(節氣) 시각까지 계산한 정밀 만세력. 생년월일만 넣으면 2027년 현금흐름·사업·계약·부동산 흐름과 돈이 새는 구멍·보완법까지. 두 사람의 돈 궁합·동업 궁합도 무료로 확인하세요.">
+<title>월령 · 돈·사업·계약·부동산 사주 &amp; 부부·동업 돈 궁합 | 지금 전 기능 무료</title>
+<meta name="description" content="돈·사업·계약·부동산에 특화한 사주. 생년월일만 넣으면 2027년 현금흐름과 돈이 새는 구멍까지 짚어 주고, 부부·동업 돈 궁합은 내 사주를 담은 초대 링크 하나로 바로 확인합니다. 지금은 전 기능 무료.">
 <meta name="theme-color" content="#F7F4EE">
 <meta property="og:type" content="website">
-<meta property="og:title" content="월령 · 2027 돈·사업·계약·부동산 사주 리포트">
-<meta property="og:description" content="절기로 읽는 정밀 만세력. 2027년 현금흐름·사업·계약·부동산과 돈이 새는 구멍·보완법, 두 사람의 돈 궁합까지 — 지금은 오픈 기념으로 전부 무료.">
+<meta property="og:site_name" content="월령 月令">
+<meta property="og:title" content="월령 · 돈·사업·계약·부동산 특화 사주 &amp; 부부·동업 돈 궁합">
+<meta property="og:description" content="나랑 결혼·동업하면 돈 벌까, 아니면 돈 새는 구멍일까? 생년월일만 넣으면 2027년 현금흐름·계약·부동산과 돈이 새는 구멍까지. 돈 궁합은 초대 링크 하나로 — 지금 전 기능 무료.">
 <meta property="og:url" content="https://wolryeong-saju.vercel.app/">
+<meta property="og:image" content="https://wolryeong-saju.vercel.app/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="월령 — 나랑 결혼·동업하면 돈 버는지, 돈 새는 구멍인지 확인">
 <meta name="naver-site-verification" content="11d4498dfd410f56a6d14d9fb39f48062d11580d">
 <link rel="canonical" href="https://wolryeong-saju.vercel.app/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="월령 · 돈·사업·계약·부동산 특화 사주 &amp; 부부·동업 돈 궁합">
+<meta name="twitter:description" content="나랑 결혼·동업하면 돈 벌까, 아니면 돈 새는 구멍일까? 생년월일만 넣으면 2027년 현금흐름·계약·부동산과 돈이 새는 구멍까지. 돈 궁합은 초대 링크 하나로 — 지금 전 기능 무료.">
+<meta name="twitter:image" content="https://wolryeong-saju.vercel.app/assets/og-cover.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314120F'/%3E%3Ctext x='32' y='43' font-size='30' font-family='serif' fill='%23F7F4EE' text-anchor='middle'%3E月%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261128c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261129a">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@graph": [
@@ -226,6 +234,7 @@ window.wolryeongTrack = function (name, data) {
         두 사람의 생년월일시를 넣으면, 함께 돈을 벌고 지킬 때 어디서 시너지가 나고 어디서 새는지 계산합니다.<br>
         결혼·예비부부의 공동자산과 부동산 매수 호흡부터, 동업·거래처의 지분·정산까지 같은 다섯 축으로 봅니다.
       </p>
+      <p class="invite-note" id="ghInviteNote" hidden></p>
 
       <form id="ghForm" class="card form" novalidate>
         <div class="field">
@@ -619,12 +628,24 @@ window.wolryeongTrack = function (name, data) {
       </div>
     </div>
 
-    <!-- 공유 -->
-    <div class="section share-section">
-      <button class="btn btn-outline btn-block" id="shareBtn" type="button">
-        <span class="share-ico">↗</span> 내 사주 결과 공유하기
-      </button>
-      <p class="note center">친구가 열면 친구 사주로 새로 계산됩니다. 내 생년월일은 링크에 담기지 않습니다.</p>
+    <!-- 공유·초대 (바이럴) -->
+    <div class="section share-section" id="soloShare">
+      <h3 class="section-title">나랑 결혼·동업하면 돈 버는지, 확인시켜 주기</h3>
+      <p class="section-sub">내 사주는 이미 넣어놨으니, 링크 받은 사람은 자기 생일만 넣으면 우리 돈궁합이 바로 계산됩니다.</p>
+      <div class="card plain share-card">
+        <button class="btn btn-primary btn-block" id="inviteCopyBtn" type="button">내 사주로 돈궁합 초대 링크 복사</button>
+        <button class="btn btn-outline btn-block" id="inviteXBtn" type="button">X로 던지기 — “나랑 결혼(동업)하면 돈 벌까?”</button>
+        <div class="divider"></div>
+        <p class="mini-label">내 돈사주 팩폭 한 줄</p>
+        <p class="share-quote" id="soloQuotePreview"></p>
+        <div class="share-two">
+          <button class="btn btn-outline btn-sm" id="soloQuoteCopyBtn" type="button">팩폭 한 줄 복사</button>
+          <button class="btn btn-outline btn-sm" id="soloQuoteXBtn" type="button">X 공유</button>
+        </div>
+        <div class="divider"></div>
+        <button class="linklike" id="shareBtn" type="button">일반 사이트 링크만 복사 (내 생년월일 안 담김)</button>
+        <p class="share-privacy">초대 링크에는 내 생년월일·출생 시각·성별이 담깁니다. 링크를 받은 사람만 열 수 있고 서버에는 저장되지 않습니다. 원치 않으면 아래 일반 링크를 복사하세요.</p>
+      </div>
     </div>
 
   </section>
@@ -789,11 +810,17 @@ window.wolryeongTrack = function (name, data) {
       </div>
     </div>
 
-    <div class="section share-section">
-      <button class="btn btn-outline btn-block" id="ghShareBtn" type="button">
-        <span class="share-ico">↗</span> 결과 공유하기
-      </button>
-      <p class="note center">총점과 구간만 공유됩니다. 두 사람의 생년월일은 어디에도 담기지 않습니다.</p>
+    <div class="section share-section" id="ghShareSection">
+      <h3 class="section-title">우리 둘 돈궁합 결과, 상대에게 그대로 던지기</h3>
+      <p class="section-sub">점수와 한 줄 팩폭만 나갑니다. 두 사람의 생년월일은 링크에 담기지 않습니다.</p>
+      <div class="card plain share-card">
+        <p class="mini-label">우리 둘 돈궁합 한 줄</p>
+        <p class="share-quote" id="ghQuotePreview"></p>
+        <div class="share-two">
+          <button class="btn btn-primary btn-sm" id="ghShareBtn" type="button">요약 복사</button>
+          <button class="btn btn-outline btn-sm" id="ghQuoteXBtn" type="button">X 공유</button>
+        </div>
+      </div>
     </div>
 
     <p class="disclaimer" id="ghDisclaimer"></p>
@@ -980,17 +1007,18 @@ window.wolryeongTrack = function (name, data) {
 <!-- PDF 소장용 문서 — 화면에서는 숨김, @media print 에서만 보인다 -->
 <div id="printDoc" aria-hidden="true"></div>
 
-<script src="assets/js/solar-terms.js?v=20261128c"></script>
-<script src="assets/js/saju-core.js?v=20261128c"></script>
-<script src="assets/js/content.js?v=20261128c"></script>
-<script src="assets/js/report.js?v=20261128c"></script>
-<script src="assets/js/concern.js?v=20261128c"></script>
-<script src="assets/js/calendar365.js?v=20261128c"></script>
-<script src="assets/js/printdoc.js?v=20261128c"></script>
-<script src="assets/js/config.js?v=20261128c"></script>
-<script src="assets/js/app.js?v=20261128c"></script>
-<script src="assets/js/gunghap-content.js?v=20261128c"></script>
-<script src="assets/js/gunghap.js?v=20261128c"></script>
-<script src="assets/js/gunghap-ui.js?v=20261128c"></script>
+<script src="assets/js/solar-terms.js?v=20261129a"></script>
+<script src="assets/js/saju-core.js?v=20261129a"></script>
+<script src="assets/js/content.js?v=20261129a"></script>
+<script src="assets/js/report.js?v=20261129a"></script>
+<script src="assets/js/concern.js?v=20261129a"></script>
+<script src="assets/js/calendar365.js?v=20261129a"></script>
+<script src="assets/js/printdoc.js?v=20261129a"></script>
+<script src="assets/js/config.js?v=20261129a"></script>
+<script src="assets/js/share.js?v=20261129a"></script>
+<script src="assets/js/app.js?v=20261129a"></script>
+<script src="assets/js/gunghap-content.js?v=20261129a"></script>
+<script src="assets/js/gunghap.js?v=20261129a"></script>
+<script src="assets/js/gunghap-ui.js?v=20261129a"></script>
 </body>
 </html>

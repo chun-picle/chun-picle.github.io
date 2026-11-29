@@ -210,7 +210,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     applyFunnelCopy();
     /* 저장된 입력으로 이미 결과를 그린 경우(스크립트 순서상 GUNGHAP_CONTENT가 늦게 온다) 다시 채운다 */
-    if (state.core) renderFreeReading(state.core);
+    if (state.core) { renderFreeReading(state.core); renderSoloShare(); }
   });
 
   function monthLabel(m) {
@@ -764,6 +764,7 @@
     renderElements(rep);
     renderFree(rep, core);
     renderFreeReading(core);
+    renderSoloShare();
 
     var paidUnlocked = !!load().unlocked;
     state.unlocked = isFreeOpen() || paidUnlocked;
@@ -1101,25 +1102,105 @@
     if (e.key === 'Enter') { e.preventDefault(); tryUnlock($('codeInput').value); }
   });
 
-  /* ---------- 공유 ---------- */
-  $('shareBtn').addEventListener('click', function () {
-    var url = location.origin + location.pathname;
-    var payload = {
-      title: '월령 · 2027 돈·사업·부동산 사주 리포트',
-      text: '2027년 내 사주로 돈·계약·부동산 흐름 봤는데, 어느 달에 계약을 밀고 어느 달에 현금을 지켜야 하는지가 딱 갈리네. 절기까지 계산하는 만세력이야.',
-      url: url
-    };
-    if (navigator.share) {
-      navigator.share(payload).catch(function () {});
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요.'); })
-        .catch(function () { toast(url); });
+  /* ---------- 공유·초대 ---------- */
+  /* 공유 기준 주소 — 지금 열린 도메인의 최상위(쿼리·해시 제거) */
+  function shareBaseUrl() {
+    return (location.origin + location.pathname).replace(/[?#].*$/, '');
+  }
+
+  function copyFallback(text, okMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast(text); }
+    document.body.removeChild(ta);
+  }
+
+  function copyText(text, okMsg) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(function () { toast(okMsg || '복사했어요.'); })
+        .catch(function () { copyFallback(text, okMsg || '복사했어요.'); });
     } else {
-      var ta = document.createElement('textarea');
-      ta.value = url; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast('링크를 복사했어요.'); } catch (e) { toast(url); }
-      document.body.removeChild(ta);
+      copyFallback(text, okMsg || '복사했어요.');
     }
+  }
+
+  function openX(text) {
+    if (!text || !window.WolryeongShare) return;
+    var w = window.open(window.WolryeongShare.xIntent(text), '_blank', 'noopener');
+    if (!w) toast('팝업이 막혔어요. 문구를 복사해서 X에 붙여넣어 주세요.');
+  }
+
+  /* 1인 리포트의 공유 재료 — 초대 링크(내 사주 담김)와 팩폭 한 줄 */
+  function soloShareData() {
+    var S = window.WolryeongShare;
+    if (!S || !state.core || !state.core.input) return null;
+    var input = state.core.input;
+    var ilju = state.core.pillarName ? state.core.pillarName.day.name + '일주' : '';
+    var kw = '';
+    try { kw = window.Gunghap.freeReading(state.core).keyword2027 || ''; } catch (e) { kw = ''; }
+    var url = S.inviteUrl(input, 'lover', shareBaseUrl());
+    return {
+      base: shareBaseUrl(),
+      url: url,
+      quote: S.soloQuote({ ilju: ilju, keyword: kw }),
+      quoteFull: S.soloQuote({ ilju: ilju, keyword: kw, url: url }),
+      invite: S.inviteText(url, 'lover')
+    };
+  }
+
+  function renderSoloShare() {
+    var d = soloShareData();
+    if (!d || !$('soloQuotePreview')) return;
+    $('soloQuotePreview').textContent = d.quote;
+  }
+
+  if ($('inviteCopyBtn')) {
+    $('inviteCopyBtn').addEventListener('click', function () {
+      var d = soloShareData();
+      if (!d) { toast('먼저 내 사주를 계산해 주세요.'); return; }
+      copyText(d.invite, '초대 링크를 복사했어요. 상대에게 붙여넣기만 하면 됩니다.');
+      track('invite_copy', { mode: 'lover' });
+    });
+  }
+
+  if ($('inviteXBtn')) {
+    $('inviteXBtn').addEventListener('click', function () {
+      var d = soloShareData();
+      if (!d) { toast('먼저 내 사주를 계산해 주세요.'); return; }
+      openX(d.invite);
+      track('invite_x', { mode: 'lover' });
+    });
+  }
+
+  if ($('soloQuoteCopyBtn')) {
+    $('soloQuoteCopyBtn').addEventListener('click', function () {
+      var d = soloShareData();
+      if (!d) { toast('먼저 내 사주를 계산해 주세요.'); return; }
+      copyText(d.quoteFull, '팩폭 한 줄을 복사했어요.');
+      track('solo_quote_copy', {});
+    });
+  }
+
+  if ($('soloQuoteXBtn')) {
+    $('soloQuoteXBtn').addEventListener('click', function () {
+      var d = soloShareData();
+      if (!d) { toast('먼저 내 사주를 계산해 주세요.'); return; }
+      openX(d.quoteFull);
+      track('solo_quote_x', {});
+    });
+  }
+
+  /* 일반 사이트 링크만 복사 — 내 생년월일이 링크에 담기지 않는 쪽 */
+  $('shareBtn').addEventListener('click', function () {
+    copyText(shareBaseUrl(), '일반 사이트 링크를 복사했어요. (내 생년월일은 담기지 않습니다)');
+    track('share_plain', {});
   });
 
   /* ---------- 스크롤 상태 ---------- */
