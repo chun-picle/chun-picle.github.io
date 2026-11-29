@@ -1148,7 +1148,7 @@
       copyText(p.clipboard, S.kakaoCopyMessage());
       if (trackName) track(trackName + '_copy', {});
     }
-    if (S.canNativeShare() && navigator.share) {
+    if (S.canNativeShare() && S.isMobileBrowser() && navigator.share) {
       try {
         var res = navigator.share({ title: p.title, text: p.text, url: p.url });
         if (res && typeof res.then === 'function') {

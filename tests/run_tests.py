@@ -195,7 +195,7 @@ check_file("gunghap-ui.js 카카오톡 공유 배선", "assets/js/gunghap-ui.js"
            ["function kakaoShare(", "navigator.share", "kakaoPayload", "AbortError",
             "gunghap_summary_kakao"])
 check_file("share.js 카카오톡 페이로드", "assets/js/share.js",
-           ["kakaoPayload", "canNativeShare", "kakaoCopyMessage", "clipboard"])
+           ["kakaoPayload", "canNativeShare", "isMobileBrowser", "kakaoCopyMessage", "clipboard"])
 check_file("style.css 카카오톡 버튼 스타일", "assets/css/style.css",
            [".btn-kakao", "#FEE500", "#191919"])
 

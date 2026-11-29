@@ -144,6 +144,14 @@
   ok('share가 함수 아니면 미지원', !S.canNativeShare({ share: 'yes' }));
   ok('클립보드 안내 문구', S.kakaoCopyMessage().indexOf('붙여넣으면 카드가 자동으로 뜹니다') >= 0);
 
+  /* ---- 12. 모바일 판별(공유 시트 vs 복사) ---- */
+  ok('아이폰 UA는 모바일', S.isMobileBrowser({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' }));
+  ok('안드로이드 UA는 모바일', S.isMobileBrowser({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918N) Mobile' }));
+  ok('아이패드 터치 기기는 모바일', S.isMobileBrowser({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 5 }));
+  ok('윈도우 데스크탑은 모바일 아님', !S.isMobileBrowser({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120', maxTouchPoints: 0 }));
+  ok('빈 navigator는 모바일 아님', !S.isMobileBrowser({}));
+  ok('navigator 없으면 모바일 아님', !S.isMobileBrowser(null));
+
   out.push(fail === 0 ? 'ALL PASS' : ('FAILED: ' + fail));
 
   var text = out.join('\n');

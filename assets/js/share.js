@@ -129,6 +129,21 @@
     return !!(n && typeof n.share === 'function');
   }
 
+  /* 모바일 브라우저인지 — 공유 시트는 모바일에서만 쓴다.
+     PC 크롬도 navigator.share가 있지만 윈도우 공유 창에는 카톡이 없어 막다른 길이 되므로,
+     PC에서는 문구+링크 복사 폴백으로 보낸다. */
+  function isMobileBrowser(nav) {
+    var n = nav || (typeof navigator !== 'undefined' ? navigator : null);
+    if (!n) return false;
+    var ua = String(n.userAgent || '');
+    if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)) return true;
+    if (n.maxTouchPoints > 1) {
+      if (typeof window === 'undefined' || !window.matchMedia) return true;
+      try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; }
+    }
+    return false;
+  }
+
   /* PC에서 클립보드로 복사했을 때 띄우는 안내 */
   function kakaoCopyMessage() {
     return '카톡에 붙여넣을 문구+링크 복사 완료! 채팅창에 붙여넣으면 카드가 자동으로 뜹니다.';
@@ -162,6 +177,7 @@
     xIntent: xIntent,
     kakaoPayload: kakaoPayload,
     canNativeShare: canNativeShare,
+    isMobileBrowser: isMobileBrowser,
     kakaoCopyMessage: kakaoCopyMessage,
     readInvite: readInvite
   };
