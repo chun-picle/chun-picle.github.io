@@ -694,7 +694,8 @@
       if (!target) return;
       var y = target.getBoundingClientRect().top + window.pageYOffset - 76;
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      if ($('ghDateB')) $('ghDateB').focus({ preventScroll: true });
+      /* B 칸에 자동 포커스를 주면 모바일 브라우저가 그 칸까지 스크롤해
+         정작 '초대 링크로 열렸어요' 안내가 화면 밖으로 밀린다 — 포커스는 두지 않는다. */
     }, 120);
     return true;
   }
