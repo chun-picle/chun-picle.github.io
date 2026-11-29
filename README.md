@@ -217,6 +217,23 @@ Vercel 프로젝트 `wolryeong`(`prj_I83sMtmDhXrqdzfbgj29JnMLy1QH`)의 **Web Ana
 
 ---
 
+## 6-2. 공유·초대 링크 (2026-11-29)
+
+바이럴 유입용 장치. 코드는 `assets/js/share.js`(순수 함수) + `app.js`(1인) / `gunghap-ui.js`(2인) 배선.
+
+- **1인 리포트 하단**: "나랑 결혼·동업하면 돈 버는지, 확인시켜 주기"
+  - `#inviteCopyBtn` — 내 사주를 담은 돈궁합 초대 링크 복사 / `#inviteXBtn` — X 인텐트
+  - `#soloQuotePreview`·`#soloQuoteCopyBtn`·`#soloQuoteXBtn` — "내 돈사주 팩폭 한 줄"(일주 + 2027 키워드)
+  - `#shareBtn` — 일반 사이트 링크만 복사(생년월일 안 담김)
+- **초대 링크 형식**: `https://wolryeong-saju.vercel.app/?a=19900325-1530-m#ghForm`
+  - `a` = `YYYYMMDD-HHMM-성별(f|m)`, 시각을 모르면 `YYYYMMDD-성별` (예: `19871201-f`)
+  - `m=business` 이면 동업·거래처 모드로 열림. 진입 시 A 칸 자동 채움 + `#ghInviteNote` 안내 후 B 입력만 남김.
+- **2인 결과 하단**: `#ghQuotePreview` / `#ghShareBtn`(요약 복사) / `#ghQuoteXBtn`(X). 점수·구간만 나가고 생년월일은 링크에 담기지 않음.
+- **OG/트위터 메타**: 포지션 문구(돈·사업·계약·부동산 & 부부·동업 돈 궁합)와 `assets/og-cover.png`(1200×630). X는 링크 카드를 URL 단위로 캐시하므로, **이미 올린 트윗의 카드는 갱신되지 않는다** — 새로 올리는 링크부터 새 카드가 붙는다.
+- 테스트: `tests/test_share.js`(인코딩 왕복·잘못된 코드·문구 톤·X 인텐트) + `run_tests.py` 정적 검사.
+
+---
+
 ## 7. 알아둘 점
 
 - 입력값은 서버로 전송되지 않습니다. 마지막 입력과 열람 여부만 브라우저 localStorage에 저장됩니다.
