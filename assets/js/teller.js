@@ -42,6 +42,7 @@
     if (n && html != null) n.innerHTML = html;
   }
 
+  /* 얼굴 아바타는 얼굴만 잘라 둔 face-*.jpg(200×200)를 쓴다 — 작은 원 안에서도 눈이 보이게 */
   function setFace(img, t) {
     if (!img) return;
     var pic = img.parentNode;
@@ -49,7 +50,7 @@
       var src = pic.querySelector('source');
       if (src) src.srcset = t.portraitWebp;
     }
-    img.src = t.portraitJpg;
+    img.src = t.faceJpg || t.portraitJpg;
   }
 
   /* ---------- 웹툰 컷 두 장 ---------- */
@@ -78,7 +79,7 @@
       });
     }
     var face = $('teaserFace'), faceImg = $('teaserFaceImg');
-    if (faceImg) faceImg.src = t.portraitJpg;
+    if (faceImg) faceImg.src = t.faceJpg || t.portraitJpg;
     if (face) face.hidden = false;
     setText('teaserK', (Cuts() ? Cuts().teaserFaceLine(t.key) : '命式 · 해독 중'));
   }

@@ -43,6 +43,7 @@
     return {
       key: g,
       portraitJpg: g === 'm' ? 'assets/img/intro-f.jpg' : 'assets/img/intro-1.jpg',
+      faceJpg: g === 'm' ? 'assets/img/face-f.jpg' : 'assets/img/face-m.jpg',
       name: g === 'm' ? '여자 사주가' : '남자 사주가'
     };
   }
@@ -140,7 +141,7 @@
       '<p class="pd-body">' + esc(rep.ilju.body) + '</p></div>' +
       '</div>' +
       '<div class="pd-bubble">' +
-      '<img src="' + tellerFor(core).portraitJpg + '" alt="">' +
+      '<img src="' + tellerFor(core).faceJpg + '" alt="">' +
       '<div><p class="pd-bubble-k">' + esc(tellerFor(core).name) + '의 한마디</p>' +
       '<p>' + esc(rep.leakFix.head) + ' — 이 자리부터 보자. 네 사주는 벌이는 힘보다 지키는 순서가 문제야.</p></div>' +
       '</div>' +
@@ -196,7 +197,7 @@
       '<figure class="pd-fig"><img src="assets/img/cut-money-leak.jpg" alt="">' +
       '<figcaption>CUT 01 · 황금 저울과 붉은 실 — 돈이 새는 자리</figcaption></figure>' +
       '<div class="pd-sub"><h3>현실 보완 처방 — 오늘부터 적용할 규칙</h3>' + fixes + '</div>' +
-      '<div class="pd-bubble"><img src="' + tellerFor(core).portraitJpg + '" alt="">' +
+      '<div class="pd-bubble"><img src="' + tellerFor(core).faceJpg + '" alt="">' +
       '<div><p class="pd-bubble-k">' + esc(tellerFor(core).name) + '의 한마디</p>' +
       '<p>돈은 버는 순서보다 막는 순서가 먼저야. 위 네 줄만 지켜도 새는 양이 눈에 띄게 줄어.</p></div></div>' +
       folio('03') +

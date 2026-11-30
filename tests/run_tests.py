@@ -281,12 +281,16 @@ check_file("style.css v4 스타일", "assets/css/style.css",
             ".teaser", ".teaser-line", "html.is-invite .webtoon", ".result .result-head"])
 check_file("build_lunar.py 음력 데이터 생성", "scripts/build_lunar.py",
            ["KOREAN_LUNAR_DATA", "lunarToSolar", "assets/js/lunar.js", "korean_lunar_calendar"])
-for _img in ("intro-1.webp", "intro-1.jpg", "intro-2.webp", "intro-2.jpg"):
+for _img in ("intro-1.webp", "intro-1.jpg", "intro-2.webp", "intro-2.jpg",
+             "intro-f.webp", "intro-f.jpg", "face-m.webp", "face-m.jpg",
+             "face-f.webp", "face-f.jpg", "cut-money-leak.webp", "cut-contract.jpg",
+             "cut-realestate.webp"):
     _p = os.path.join(BASE, "assets", "img", _img)
-    if os.path.exists(_p) and os.path.getsize(_p) > 20000:
-        static_lines.append("PASS | 웹툰 이미지 %s" % _img)
+    _min = 4000 if _img.startswith("face-") else 20000
+    if os.path.exists(_p) and os.path.getsize(_p) > _min:
+        static_lines.append("PASS | 그림 자산 %s" % _img)
     else:
-        static_lines.append("FAIL | 웹툰 이미지 %s 없음/너무 작음" % _img)
+        static_lines.append("FAIL | 그림 자산 %s 없음/너무 작음" % _img)
         fail += 1
 
 # GEO/AI 검색 최적화: llms.txt · robots.txt · 구조화 데이터

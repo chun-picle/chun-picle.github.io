@@ -269,6 +269,7 @@ v4에서 앞단(웹툰·위저드·티저)만 밤이던 톤을 **리포트·폼�
   `color-scheme: dark`로 날짜·시간 피커까지 어둡게. 카톡 `#FEE500`·굼로드 `#FF90E8`만 브랜드 색으로 유지.
 - **성별 사주가 분기** (`assets/js/cuts.js` + `assets/js/teller.js`):
   - 여성 선택 → **남자 사주가** (`intro-1`·`intro-2`), 남성 선택 → **여자 사주가** (`assets/img/intro-f.webp|jpg`, 900×1350).
+  - 작은 원형 아바타는 얼굴만 잘라 둔 `assets/img/face-m|face-f.webp|jpg`(200×200)를 쓴다(티저 78px·말풍선 26px·PDF 11mm).
   - 선택 즉시 ①인트로 웹툰 두 컷의 그림·대사·alt ②티저 얼굴(`#teaserFace`)·라벨 ③본문 컷의 얼굴·이름이 함께 바뀐다.
   - 티저 문구도 갈린다(`funnel.js` `teaserLines`: `gender:'m'`이면 여자 사주가 목소리). 성별을 안 넘기면 v4 문구 그대로.
 - **본문 중간 컷** (`#cutLeak`·`#cutContract`·`#cutEstate`·`#cutGunghap`): 사주가 그림 + 말풍선. 문구는 고정이 아니라

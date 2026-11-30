@@ -1822,7 +1822,7 @@ html:not(.is-free-open) .free-open-note { display: none; }
     background: rgba(236, 230, 218, .04);
     break-inside: avoid;
   }
-  .pd-bubble img { width: 11mm; height: 11mm; border-radius: 50%; object-fit: cover; object-position: center 22%; border: 1px solid rgba(212, 175, 55, .45); }
+  .pd-bubble img { width: 11mm; height: 11mm; border-radius: 50%; object-fit: cover; object-position: center; border: 1px solid rgba(212, 175, 55, .45); }
   .pd-bubble-k { font-family: var(--sans); font-size: 6.2pt; letter-spacing: .18em; color: rgba(212, 175, 55, .9); margin-bottom: 1.2mm; }
   .pd-bubble p { font-size: 8.8pt; line-height: 1.65; color: rgba(234, 228, 216, .9); }
 
@@ -2567,7 +2567,7 @@ input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
   opacity: 0; transform: translateY(6px);
 }
 .teaser.is-on .teaser-face { animation: teaserIn .5s ease forwards; }
-.teaser-face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.teaser-face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .teaser-face[hidden] { display: none; }
 .teaser-k { margin-bottom: 14px; }
 
@@ -2617,7 +2617,7 @@ input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
   width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
   border: 1px solid rgba(212, 175, 55, .5);
 }
-.tb-face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.tb-face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .tb-name {
   font-size: 10px; letter-spacing: .18em; font-weight: 700;
   color: rgba(212, 175, 55, .95); text-transform: uppercase;

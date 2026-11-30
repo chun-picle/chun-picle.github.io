@@ -42,6 +42,8 @@
   check('여성 사용자 → 남자 사주가', tf.name, '남자 사주가');
   has('여자 사주가 그림', tm.portraitJpg, 'intro-f.jpg');
   has('남자 사주가 그림 1', tf.panel1.jpg, 'intro-1.jpg');
+  has('남자 사주가 얼굴 아바타', tf.faceJpg, 'face-m.jpg');
+  has('여자 사주가 얼굴 아바타', tm.faceJpg, 'face-f.jpg');
   has('남자 사주가 그림 2', tf.panel2.jpg, 'intro-2.jpg');
   check('성별 없으면 남자 사주가(기본)', Cuts.tellerOf(undefined).name, '남자 사주가');
   ok('인물 그림 파일 분리', tm.portraitJpg !== tf.portraitJpg);
@@ -100,6 +102,7 @@
   has('매거진 마스트헤드', docF, 'PRIVATE WEALTH EDITION');
   has('표지 풀쿼트', docF, 'pd-cover-quote');
   has('표지 컷', docF, 'pd-cover-fig');
+  has('말풍선 얼굴 아바타', docF, 'assets/img/face-m.jpg');
   has('여성 사용자 표지 = 남자 사주가', docF, 'assets/img/intro-1.jpg');
   has('남성 사용자 표지 = 여자 사주가', docM, 'assets/img/intro-f.jpg');
   has('명식표 유지', docF, '사주 명식표');
