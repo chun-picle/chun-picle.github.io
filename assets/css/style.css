@@ -2438,7 +2438,7 @@ input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
   box-shadow: 0 0 0 3px rgba(217, 182, 90, .18);
 }
 .checkline input { accent-color: #C49B3B; }
-.segmented { background: #15121C; border: 1px solid rgba(234, 228, 216, .08); }
+.segmented { background: #0C181B; border: 1px solid rgba(234, 228, 216, .08); }
 .seg { color: var(--ink-3); }
 .seg.is-on {
   background: linear-gradient(160deg, #1B3A36, #17302F);

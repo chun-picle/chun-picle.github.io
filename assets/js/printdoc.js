@@ -42,8 +42,8 @@
     if (Cuts()) return Cuts().tellerOf(g);
     return {
       key: g,
-      portraitJpg: g === 'm' ? 'assets/img/intro-f.jpg?v=20261130e' : 'assets/img/intro-1.jpg?v=20261130e',
-      faceJpg: g === 'm' ? 'assets/img/face-f.jpg?v=20261130e' : 'assets/img/face-m.jpg?v=20261130e',
+      portraitJpg: g === 'm' ? 'assets/img/intro-f.jpg?v=20261130h' : 'assets/img/intro-1.jpg?v=20261130h',
+      faceJpg: g === 'm' ? 'assets/img/face-f.jpg?v=20261130h' : 'assets/img/face-m.jpg?v=20261130h',
       name: g === 'm' ? '여자 사주가' : '남자 사주가'
     };
   }
@@ -194,7 +194,7 @@
       '<div class="pd-grid2">' + cards +
       '<div class="pd-card"><p class="pd-card-head"><span class="pd-mark-sm">契</span>2027년 계약·명의 리스크</p>' +
       '<p class="pd-card-lead">' + esc(lf.contract) + '</p></div></div>' +
-      '<figure class="pd-fig"><img src="assets/img/cut-money-leak.jpg?v=20261130e" alt="">' +
+      '<figure class="pd-fig"><img src="assets/img/cut-money-leak.jpg?v=20261130h" alt="">' +
       '<figcaption>CUT 01 · 황금 저울과 붉은 실 — 돈이 새는 자리</figcaption></figure>' +
       '<div class="pd-sub"><h3>현실 보완 처방 — 오늘부터 적용할 규칙</h3>' + fixes + '</div>' +
       '<div class="pd-bubble"><img src="' + tellerFor(core).faceJpg + '" alt="">' +
@@ -222,7 +222,7 @@
       '<h2 class="pd-h2"><b>04</b>2027년 4대 재물 영역</h2>' +
       '<p class="pd-lead">현금흐름·투자 · 사업·수익모델 · 계약·문서·리스크 · 부동산·자산 증식 — 네 갈래로 2027 정미년을 풉니다.</p>' +
       '<div class="pd-grid2">' + cards + '</div>' +
-      '<figure class="pd-fig"><img src="assets/img/cut-realestate.jpg?v=20261130e" alt="">' +
+      '<figure class="pd-fig"><img src="assets/img/cut-realestate.jpg?v=20261130h" alt="">' +
       '<figcaption>CUT 02 · 배산임수와 나침반 — 2027 부동산·입지</figcaption></figure>' +
       '<blockquote class="pd-pull">부동산은 네게 부족한 ' + esc(rep.yongsin.yongEl) + ' 기운의 방위에서 사라. ' +
       esc(rep.yongsin.rx.dir) + ' 쪽이 네 돈을 덜 흘린다.<cite>월령 · 부동산 방위 기준</cite></blockquote>' +
