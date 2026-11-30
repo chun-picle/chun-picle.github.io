@@ -318,6 +318,16 @@
       line += word;
     }
     if (line) lines.push(line.replace(/\s+$/, ''));
+    /* 문장부호만 다음 줄로 떨어지면 앞 줄 끝에 붙여 준다(살짝 넘침 허용) */
+    var PUNCT = '.,·)]}〉》」』”’…!?';
+    for (var q = 1; q < lines.length; q++) {
+      var cur = lines[q];
+      if (cur && PUNCT.indexOf(cur.charAt(0)) >= 0 && lines[q - 1]) {
+        lines[q - 1] += cur.charAt(0);
+        lines[q] = cur.slice(1);
+        if (!lines[q]) { lines.splice(q, 1); q--; }
+      }
+    }
     return lines.length ? lines : [''];
   };
 
@@ -1193,6 +1203,31 @@
         return { k: d3.m + '/' + d3.d + ' ' + d3.label, v: d3.note };
       }), { labelW: 26, size: 9.2, lh: 1.55, rowPad: 2, labelColor: C.red });
 
+      book.y += 3;
+      try {
+        var sumRows = [];
+        sumRows.push({ k: '내 편', v: rep.yongsin.yongEl + '(' + rep.yongsin.yongHan + ') — 방위 ' + rep.yongsin.rx.dir +
+          ', 색 ' + rep.yongsin.rx.color + '. 큰 결정은 이 방위·색을 곁에 두고 하세요.' });
+        if (rep.daeun && rep.daeun.current) {
+          sumRows.push({ k: '지금 10년', v: rep.daeun.current.label + ' · ' + rep.daeun.current.startAge + '–' +
+            rep.daeun.current.endAge + '세 — ' + (rep.daeun.current.tone === 'good' ? '벌어서 넘기는 구간'
+              : rep.daeun.current.tone === 'bad' ? '지키는 구간, 확장보다 누수 차단' : '담백한 구간, 준비한 만큼만') });
+        }
+        var atk2 = (rep.wealth.attack || []).slice(0, 3).map(function (m) { return m.no + '월'; }).join('·');
+        var dfn2 = (rep.wealth.defend || []).slice(0, 3).map(function (m) { return m.no + '월'; }).join('·');
+        if (atk2 || dfn2) {
+          sumRows.push({ k: '움직일 달', v: (atk2 ? '밀어도 되는 달 ' + atk2 : '') + (dfn2 ? ' / 미룰 달 ' + dfn2 : '') +
+            '. 서명·입금·매수는 이 두 갈래로 갈라 두면 됩니다.' });
+        }
+        if (rep.leakFix && rep.leakFix.leaks && rep.leakFix.leaks.length) {
+          sumRows.push({ k: '먼저 막을 곳', v: rep.leakFix.leaks[0].title + ' — ' + rep.leakFix.leaks[0].leak });
+        }
+        sumRows.push({ k: '2027 한 줄', v: rep.y2027.gan + '·' + rep.y2027.ji + ' — ' + rep.y2027.title + '. ' +
+          (rep.y2027.body ? String(rep.y2027.body).split('. ')[0] + '.' : '') });
+        book.para('한 장 요약 — 2027년에 이 다섯 줄만 지켜라', { size: 9.4, lh: 1.4, color: C.gold, gap: 2 });
+        book.box(sumRows, { labelColor: C.gold });
+      } catch (e) {}
+      book.y += 1;
       book.para('이 리포트는 전통 명리학의 계산 규칙을 프로그램으로 옮긴 참고·오락용 콘텐츠입니다. 의료·법률·투자 판단의 근거로 쓸 수 없으며, 어떤 결과도 미래를 보장하지 않습니다.', { size: 8.4, lh: 1.58, color: C.muted, gap: 2 });
     }
   }
