@@ -842,12 +842,39 @@
     });
   }
 
+  /* PDF 소장본 — 브라우저 인쇄 대신 A4 PDF를 직접 만들어 저장한다.
+     (iOS Safari 인쇄는 페이지 나눔을 무시하고 지면을 잘라 카드·문장이 끊기고
+      반쪽 페이지가 생긴다. pdfdoc.js 참고) */
+  var pdfBusy = false;
   if ($('pdfBtn')) {
     $('pdfBtn').addEventListener('click', function () {
       if (!state.report) { toast('먼저 사주를 계산해 주세요.'); return; }
-      renderPrintDoc();
-      track('print_pdf', { concern: state.concern });
-      setTimeout(function () { window.print(); }, 60);
+      if (pdfBusy) return;
+      if (!window.WolryeongPdf) {
+        renderPrintDoc();
+        track('print_pdf', { concern: state.concern });
+        setTimeout(function () { window.print(); }, 60);
+        return;
+      }
+      pdfBusy = true;
+      var btn = $('pdfBtn');
+      var label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'PDF 만드는 중…';
+      var cn = null;
+      try { cn = window.Concern.build(state.core, state.report, concernKey()); } catch (e) { cn = null; }
+      track('pdf_download', { concern: state.concern });
+      window.WolryeongPdf.save({
+        core: state.core, rep: state.report, concern: cn, cal: state.cal
+      }).then(function (out) {
+        toast('PDF를 저장했습니다 · ' + Math.round(out.size / 1024) + 'KB · ' + out.name);
+      }).catch(function (err) {
+        toast(err && err.message ? err.message : 'PDF를 만들지 못했습니다.');
+      }).then(function () {
+        pdfBusy = false;
+        btn.disabled = false;
+        btn.textContent = label;
+      });
     });
   }
 

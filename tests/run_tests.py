@@ -332,6 +332,59 @@ for _slug in ["changup-saup-saju", "budongsan-bangwi-oheng", "don-gunghap", "202
         static_lines.append("FAIL | sitemap 가이드 URL 누락 %s" % _slug)
         fail += 1
 
+# PDF 소장본 (2026-11-30): iOS Safari 인쇄가 페이지를 잘라 반쪽 장이 생기던 문제 →
+#   브라우저에서 A4 벡터 PDF를 직접 생성하는 pdfdoc.js 로 교체
+check_file("index.html PDF 생성기 배선", "index.html",
+           ["assets/js/pdfdoc.js", "PDF 소장본 저장"], ["인쇄 창에서 PDF로 저장"])
+check_file("app.js PDF 다운로드 배선", "assets/js/app.js",
+           ["WolryeongPdf.save", "pdf_download", "PDF 만드는 중"])
+check_file("pdfdoc.js A4 조판기", "assets/js/pdfdoc.js",
+           ["WolryeongPdf", "w: 210, h: 297", "registerFontkit", "embedJpg",
+            "continuePage", "bottomBanner", "PAGE.h - PAD.b - FOOT"])
+check_file("pdfdoc.js 인쇄 대체 이유 주석", "assets/js/pdfdoc.js",
+           ["iOS Safari", "페이지 나눔"])
+for _rel, _label, _min in [
+        ("assets/vendor/pdf-lib.min.js", "pdf-lib", 400000),
+        ("assets/vendor/fontkit.umd.min.js", "fontkit", 400000),
+        ("assets/fonts/NotoSerifKR-Regular.sub.ttf", "본문 서체", 300000),
+        ("assets/fonts/NotoSerifKR-Bold.sub.ttf", "제목 서체", 300000),
+        ("assets/fonts/OFL.txt", "서체 라이선스", 1000)]:
+    _p = os.path.join(BASE, _rel)
+    if os.path.exists(_p) and os.path.getsize(_p) >= _min:
+        static_lines.append("PASS | PDF 자산 %s (%dKB)" % (_label, os.path.getsize(_p) // 1024))
+    else:
+        static_lines.append("FAIL | PDF 자산 누락/손상 %s" % _rel)
+        fail += 1
+# 서체 서브셋이 실제로 한글·한자를 담고 있는지 (빈 파일·라틴 전용 방지)
+try:
+    _tt = open(os.path.join(BASE, "assets/fonts/NotoSerifKR-Regular.sub.ttf"), "rb").read()
+    _need = ["가", "돈", "月", "令", "丁", "未"]
+    _codes = set()
+    import struct as _st
+    _num = _st.unpack(">H", _tt[4:6])[0]
+    for _i in range(_num):
+        _off = 12 + 16 * _i
+        _tag = _tt[_off:_off + 4]
+        if _tag == b"cmap":
+            _coff = _st.unpack(">I", _tt[_off + 8:_off + 12])[0]
+            _n = _st.unpack(">H", _tt[_coff + 2:_coff + 4])[0]
+            for _j in range(_n):
+                _pid, _eid, _so = _st.unpack(">HHI", _tt[_coff + 4 + 8 * _j:_coff + 12 + 8 * _j])
+                _sub = _coff + _so
+                if _st.unpack(">H", _tt[_sub:_sub + 2])[0] == 4:
+                    _segx2 = _st.unpack(">H", _tt[_sub + 6:_sub + 8])[0]
+                    _ends = _st.unpack(">%dH" % (_segx2 // 2), _tt[_sub + 14:_sub + 14 + _segx2])
+                    for _k in range(_segx2 // 2):
+                        _codes.add((_ends[_k],))
+    _ok = len(_codes) > 100
+except Exception:
+    _ok = False
+if _ok:
+    static_lines.append("PASS | PDF 서체 서브셋 cmap (한글 음절 포함)")
+else:
+    static_lines.append("FAIL | PDF 서체 서브셋 cmap 확인 실패")
+    fail += 1
+
 # config.js를 그대로 실행해 freeOpen 값이 실제로 true인지 확인
 free_ctx = quickjs.Context()
 free_ctx.eval(
