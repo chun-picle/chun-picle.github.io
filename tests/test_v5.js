@@ -84,6 +84,51 @@
   ok('컷 문구에 undefined 없음',
     [leakM, leakF, conM, estF, Cuts.coverQuote(repF, 'm'), Cuts.coverQuote(repF, 'f')].join(' ').indexOf('undefined') < 0);
 
+  /* ---------- 3-1. 본문 5개 파트 컷신 요약 ---------- */
+  var NEW_CUTS = ['strength', 'structure', 'pillars', 'clash', 'daeun'];
+  NEW_CUTS.forEach(function (k) {
+    var c = Cuts.cutOf(k);
+    ok('컷신 등록 ' + k, !!c && /assets\/img\/cut-.+\.jpg/.test(c.jpg) && !!c.webp && !!c.no && !!c.label, c ? c.jpg : 'none');
+  });
+  ok('컷신 8장(기존 1~3 + 신규 4~8)', Object.keys(Cuts.CUTS).length, '8');
+  check('CUT 번호 1~8 중복 없음',
+    Object.keys(Cuts.CUTS).map(function (k) { return Cuts.CUTS[k].no; }).sort().join(','),
+    'CUT 01,CUT 02,CUT 03,CUT 04,CUT 05,CUT 06,CUT 07,CUT 08');
+
+  var stLine = Cuts.strengthLine(repF, 'f');
+  has('힘 요약에 신강·신약 퍼센트', stLine, repF.strength.label + ' ' + repF.strength.ratio + '%');
+  has('힘 요약에 용신', stLine, repF.yongsin.yongEl);
+  has('힘 요약에 기신', stLine, repF.yongsin.giEl);
+  ok('힘 요약 성별 분기', stLine !== Cuts.strengthLine(repF, 'm'));
+
+  var gkLine = Cuts.structureLine(repF, 'f');
+  has('격국 요약에 격 이름', gkLine, repF.wonguk.gyeok.name);
+  has('격국 요약에 핵심 구조', gkLine, repF.wonguk.patterns[0].name);
+  ok('격국 요약 성별 분기', gkLine !== Cuts.structureLine(repF, 'm'));
+
+  var plLine = Cuts.pillarsLine(repF, 'f');
+  has('4대궁 요약에 현재 궁', plLine, '중년');
+  has('4대궁 요약에 12운성', plLine, repF.wonguk.rows[2].unsung.name);
+  ok('4대궁 요약 성별 분기', plLine !== Cuts.pillarsLine(repF, 'm'));
+
+  var clLine = Cuts.clashLine(repM, 'm');
+  has('합충 요약에 관계 개수', clLine, '붙는 자리');
+  has('합충 요약에 귀인', clLine, '귀인은');
+  ok('합충 요약 성별 분기', clLine !== Cuts.clashLine(repM, 'f'));
+
+  var dnLine = Cuts.daeunLine(repM, 'm');
+  has('대운 요약에 현재 대운 글자', dnLine, repM.daeun.current.label);
+  has('대운 요약에 나이 구간', dnLine, repM.daeun.current.startAge + '–' + repM.daeun.current.endAge + '세');
+  ok('대운 요약 성별 분기', dnLine !== Cuts.daeunLine(repM, 'f'));
+
+  ok('신규 컷 문구에 undefined/NaN 없음',
+    [stLine, gkLine, plLine, clLine, dnLine].join(' ').replace(/<[^>]+>/g, '').search(/undefined|NaN|\[object/) < 0);
+  ok('신규 컷 문구는 두세 문장(요약)',
+    [stLine, gkLine, plLine, clLine, dnLine].every(function (s) {
+      var n = s.replace(/<[^>]+>/g, '').split(/\.\s/).length;
+      return n >= 2 && n <= 4;
+    }));
+
   /* 궁합 */
   var A = { year: 1990, month: 3, day: 25, hour: 15, minute: 30, timeUnknown: false, gender: 'm' };
   var B = { year: 1992, month: 8, day: 14, hour: 9, minute: 10, timeUnknown: false, gender: 'f' };
@@ -117,8 +162,25 @@
   ok('section 태그 균형', (docF.match(/<section/g) || []).length === (docF.match(/<\/section>/g) || []).length);
   ok('버튼·입력·스크립트 없음',
     docF.indexOf('<button') < 0 && docF.indexOf('<input') < 0 && docF.toLowerCase().indexOf('<script') < 0);
-  ok('표지·본문 페이지 7장', (docF.match(/class="pd-sheet/g) || []).length === 7,
+  ok('표지·본문 페이지 11장', (docF.match(/class="pd-sheet/g) || []).length === 11,
     String((docF.match(/class="pd-sheet/g) || []).length));
+  ok('본문 컷 레일 7개(좌우 교대)', (docF.match(/class="pd-rail"/g) || []).length === 7,
+    String((docF.match(/class="pd-rail"/g) || []).length));
+  ok('레일 좌우 번갈아',
+    (docF.match(/rail-left/g) || []).length === 3 && (docF.match(/rail-right/g) || []).length === 4,
+    (docF.match(/rail-left/g) || []).length + 'L/' + (docF.match(/rail-right/g) || []).length + 'R');
+  has('컷 레일 이미지(신규 5장 전부)', docF, 'cut-strength.jpg');
+  has('CUT 05 성격의 뼈대', docF, 'CUT 05');
+  has('CUT 06 인생 네 구간', docF, 'CUT 06');
+  has('CUT 07 부딪히고 붙는 자리', docF, 'CUT 07');
+  has('CUT 08 10년의 흐름', docF, 'CUT 08');
+  has('PDF 격국 페이지', docF, '성격의 뼈대');
+  has('PDF 4대 궁 페이지', docF, '인생 네 구간');
+  has('PDF 합충·신살 페이지', docF, '부딪히고 붙는 자리');
+  has('PDF 대운 페이지', docF, '10년의 흐름');
+  has('PDF 레일 요약 말풍선', docF, '의 요약');
+  ok('레일마다 이미지 1장',
+    (docF.match(/class="pd-rail-fig"/g) || []).length === (docF.match(/class="pd-rail"/g) || []).length);
   ok('빈 입력은 빈 문자열', PD.build({}) === '');
 
   out.push(fail === 0 ? 'ALL PASS' : ('FAILED: ' + fail));

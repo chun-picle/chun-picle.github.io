@@ -1,9 +1,12 @@
 /* ============================================================
- * 월령 · PDF 소장용 문서 (printdoc.js) — v5 매거진 에디션
+ * 월령 · PDF 소장용 문서 (printdoc.js) — v5 매거진 에디션 · 컷신 레일
  *
  * 화면의 카드·버튼을 인쇄용으로 다시 짜지 않고, 리포트 계산 결과(core·rep)에서
  * 「月令 · PRIVATE WEALTH EDITION」 한 권을 새로 조립한다.
- *  - 표지(마스트헤드·풀쿼트·일러스트) → 명식 → 처방 → 4대 영역 → 12개월 → 365일
+ *  - 표지 → 명식 → 성격의 뼈대(격국) → 인생 네 구간(4대 궁) → 부딪히고 붙는 자리
+ *    → 10년 흐름(대운) → 고민 처방 → 돈 새는 구멍 → 4대 영역 → 12개월 → 365일
+ *  - 본문 페이지마다 한쪽(좌우 번갈아)에 작은 컷신 + 사주가 요약 말풍선을 세운다.
+ *    글씨만 빽빽한 지면을 없애고, 컷과 요약만 훑어도 그 장의 결론이 잡히게.
  *  - 한 장(.pd-sheet)이 A4 한 페이지. 화면에서는 숨고 @media print 에서만 보인다.
  *
  * DOM을 만지지 않는 순수 문자열 생성 모듈이다.
@@ -37,21 +40,34 @@
 
   function Cuts() { return root.WolryeongCuts || null; }
 
+  function genderOf(core) { return (core.input && core.input.gender) === 'm' ? 'm' : 'f'; }
+
   function tellerFor(core) {
-    var g = (core.input && core.input.gender) === 'm' ? 'm' : 'f';
+    var g = genderOf(core);
     if (Cuts()) return Cuts().tellerOf(g);
     return {
       key: g,
-      portraitJpg: g === 'm' ? 'assets/img/intro-f.jpg?v=20261130h' : 'assets/img/intro-1.jpg?v=20261130h',
-      faceJpg: g === 'm' ? 'assets/img/face-f.jpg?v=20261130h' : 'assets/img/face-m.jpg?v=20261130h',
+      portraitJpg: g === 'm' ? 'assets/img/intro-f.jpg?v=20261130i' : 'assets/img/intro-1.jpg?v=20261130i',
+      faceJpg: g === 'm' ? 'assets/img/face-f.jpg?v=20261130i' : 'assets/img/face-m.jpg?v=20261130i',
       name: g === 'm' ? '여자 사주가' : '남자 사주가'
     };
   }
 
+  /* 컷신 한 장 — 화면(index.html)과 같은 파일·같은 번호 */
+  function cutOf(key) {
+    if (Cuts() && Cuts().cutOf) return Cuts().cutOf(key);
+    return null;
+  }
+
   function quote(rep, core) {
-    var g = (core.input && core.input.gender) === 'm' ? 'm' : 'f';
-    if (Cuts()) return Cuts().coverQuote(rep, g);
+    if (Cuts()) return Cuts().coverQuote(rep, genderOf(core));
     return '“벌어도 벌어도 통장이 비는 이유는 사주에 적혀 있습니다.”';
+  }
+
+  /* 컷 말풍선 문구 — 화면 본문과 같은 함수를 쓴다(성별 목소리 동일) */
+  function line(fn, rep, core) {
+    if (!Cuts() || !Cuts()[fn]) return '';
+    try { return Cuts()[fn](rep, genderOf(core)); } catch (e) { return ''; }
   }
 
   /* ---------- 표지 ---------- */
@@ -87,6 +103,54 @@
     return '<footer class="pd-folio">— ' + no + ' —</footer>';
   }
 
+  /* ---------- 컷신 레일 (좌·우 번갈아) ---------- */
+  function rail(core, key, lineHtml, side, caption) {
+    var c = cutOf(key);
+    var t = tellerFor(core);
+    if (!c || !lineHtml) return null;
+    return {
+      side: side === 'left' ? 'left' : 'right',
+      html: '<aside class="pd-rail">' +
+        '<figure class="pd-rail-fig">' +
+        '<img src="' + c.jpg + '" alt="' + esc(c.alt) + '" width="900" height="1125">' +
+        '<figcaption><b>' + esc(c.no) + '</b> ' + esc(caption || c.label) + '</figcaption>' +
+        '</figure>' +
+        '<div class="pd-rail-bubble">' +
+        '<p class="pd-rail-who"><img class="pd-rail-face" src="' + t.faceJpg + '" alt="">' +
+        '<span>' + esc(t.name) + '의 요약</span></p>' +
+        '<p class="pd-rail-line">' + lineHtml + '</p>' +
+        '</div></aside>'
+    };
+  }
+
+  /* 레일이 있는 페이지 / 없는 페이지 공통 조립 */
+  function shell(o) {
+    var cls = 'pd-sheet pd-page' + (o.rail ? ' has-rail' : '') + (o.cls ? ' ' + o.cls : '');
+    if (o.rail) cls += ' rail-' + o.rail.side;
+    var body = o.rail
+      ? '<div class="pd-pagebody">' + o.body + '</div>' + o.rail.html
+      : o.body;
+    return '<section class="' + cls + '">' +
+      runhead(o.no, o.label) + body + (o.foot ? foot() : '') + folio(o.no) +
+      '</section>';
+  }
+
+  /* 잡지 지면에 맞춰 한 문장만 (첫 문장이 없으면 max자에서 자른다) */
+  function shorten(text, max) {
+    var t = String(text || '');
+    var i = t.indexOf('. ');
+    if (i > 0 && i < max) return t.slice(0, i + 1);
+    return t.length > max ? t.slice(0, max - 1) + '…' : t;
+  }
+
+  /* 첫 문장(안내 문장)을 떼고 max자까지 — 4대 궁 본문처럼 도입문이 붙은 글에 쓴다 */
+  function after(text, max) {
+    var t = String(text || '');
+    var i = t.indexOf('. ');
+    if (i > 0 && i < 40) t = t.slice(i + 2);
+    return t.length > max ? t.slice(0, max - 1) + '…' : t;
+  }
+
   /* ---------- 01. 사주 명식표 ---------- */
   function chart(core, rep) {
     var p = core.pillarName;
@@ -115,8 +179,7 @@
     }).join('');
 
     var st = rep.strength, ys = rep.yongsin;
-    return '<section class="pd-sheet pd-page">' +
-      runhead('01', '사주 명식') +
+    var body =
       '<h2 class="pd-h2"><b>01</b>사주 명식표 — 여덟 글자</h2>' +
       '<div class="pd-chart">' + cells + '</div>' +
       '<p class="pd-note">위·아래 작은 글씨는 나(일간)를 기준으로 본 그 글자의 기운 이름(십성)입니다.' +
@@ -130,8 +193,7 @@
       '</div>' +
       '<div class="pd-cols">' +
       '<div class="pd-block"><h3 class="pd-sub-h">내 힘의 세기 — ' + esc(st.label) + '</h3>' +
-      '<p class="pd-body">' + esc(st.body) + '</p>' +
-      '<p class="pd-body"><b>나를 돕는 힘 ' + st.ratio + '%</b> · 빠져나가는 힘 ' + (100 - st.ratio) + '%</p></div>' +
+      '<p class="pd-body">' + esc(st.body) + '</p></div>' +
       '<div class="pd-block"><h3 class="pd-sub-h">용신 — ' + esc(ys.yongEl) + '(' + esc(ys.yongHan) + ')</h3>' +
       '<p class="pd-body">' + esc(ys.reason) + '</p>' +
       '<p class="pd-body"><b>방위</b> ' + esc(ys.rx.dir) + ' · <b>색</b> ' + esc(ys.rx.color) + '</p></div>' +
@@ -139,17 +201,183 @@
       '<p class="pd-body">' + esc(rep.y2027.body) + '</p></div>' +
       '<div class="pd-block"><h3 class="pd-sub-h">타고난 기질 — ' + esc(rep.ilju.title) + '</h3>' +
       '<p class="pd-body">' + esc(rep.ilju.body) + '</p></div>' +
-      '</div>' +
-      '<div class="pd-bubble">' +
-      '<img src="' + tellerFor(core).faceJpg + '" alt="">' +
-      '<div><p class="pd-bubble-k">' + esc(tellerFor(core).name) + '의 한마디</p>' +
-      '<p>' + esc(rep.leakFix.head) + ' — 이 자리부터 보자. 네 사주는 벌이는 힘보다 지키는 순서가 문제야.</p></div>' +
-      '</div>' +
-      folio('01') +
-      '</section>';
+      '</div>';
+
+    return shell({
+      no: '01', label: '사주 명식',
+      rail: rail(core, 'strength', line('strengthLine', rep, core), 'right'),
+      body: body
+    });
   }
 
-  /* ---------- 02. 지금 고민 맞춤 처방 ---------- */
+  /* ---------- 02. 성격의 뼈대 — 격국 · 핵심 구조 ---------- */
+  function gyeok(core, rep) {
+    var wg = rep.wonguk || {};
+    var gk = wg.gyeok;
+    if (!gk) return '';
+    var pats = (wg.patterns || []).map(function (pt) {
+      return '<div class="pd-li"><span class="pd-k">' + esc(pt.name) + '</span>' +
+        '<span class="pd-v">' + esc(pt.head) + '</span></div>';
+    }).join('');
+    var nature = '';
+    if (wg.outer && wg.inner) {
+      nature = '<div class="pd-grid2 pd-nature">' +
+        '<div class="pd-card"><p class="pd-card-head"><span class="pd-mark-sm">表</span>겉으로 보이는 나</p>' +
+        '<p class="pd-card-lead">' + esc(wg.outer.head.replace(/^겉으로 보이는 나 — /, '')) + '</p>' +
+        '<p class="pd-card-lead">' + esc(after(wg.outer.body, 150)) + '</p></div>' +
+        '<div class="pd-card"><p class="pd-card-head"><span class="pd-mark-sm">裏</span>속에 깔린 나</p>' +
+        '<p class="pd-card-lead">' + esc(wg.inner.head.replace(/^속에 깔린 나 — /, '')) + '</p>' +
+        '<p class="pd-card-lead">' + esc(after(wg.inner.body, 150)) + '</p></div></div>';
+    }
+    /* 십성 분포 — 어느 기운이 몇 개인지 한 줄로 */
+    var ssMap = (rep.sipsung && rep.sipsung.map) || {};
+    var ssKeys = ['비견', '겁재', '식신', '상관', '편재', '정재', '편관', '정관', '편인', '정인'];
+    var ssChips = ssKeys.map(function (k) {
+      var n = ssMap[k] || 0;
+      return '<span class="pd-ss-chip' + (n ? ' is-on' : '') + '">' + esc(k) + '<b>' + n + '</b></span>';
+    }).join('');
+    var ssRow = '<div class="pd-sub"><h3>십성 분포 — 나를 기준으로 센 여덟 글자</h3>' +
+      '<div class="pd-ss-chips">' + ssChips + '</div>' +
+      '<p class="pd-note">개수가 많은 기운이 반복해서 쓰는 방식, 0인 기운이 이 사주에서 비어 있는 자리입니다.</p></div>';
+    var body =
+      '<h2 class="pd-h2"><b>02</b>성격의 뼈대 — 격국과 핵심 구조</h2>' +
+      '<p class="pd-lead">' + esc(gk.head) + '</p>' +
+      '<div class="pd-gyeok">' +
+      '<p class="pd-gyeok-name">' + esc(gk.name) + '<span>' + esc(gk.ss) + ' · 월지 중심 기운</span></p>' +
+      '<p class="pd-body">' + esc(gk.body) + '</p>' +
+      '</div>' +
+      '<div class="pd-sub"><h3>사주 핵심 구조</h3>' + pats + '</div>' +
+      ssRow +
+      nature;
+
+    return shell({
+      no: '02', label: '성격의 뼈대',
+      rail: rail(core, 'structure', line('structureLine', rep, core), 'left'),
+      body: body
+    });
+  }
+
+  /* ---------- 03. 인생 네 구간 — 4대 궁 ---------- */
+  function palaces(core, rep) {
+    var wg = rep.wonguk || {};
+    var list = wg.palaces || [];
+    if (!list.length) return '';
+    var rows = list.map(function (pl) {
+      var row = (wg.rows || []).filter(function (r) { return r.key === pl.key; })[0];
+      var gm = row && row.gongmang ? '<span class="pd-palace-gm">공망</span>' : '';
+      return '<div class="pd-palace">' +
+        '<p class="pd-palace-head">' + esc(pl.title) +
+        '<span>' + esc(pl.range) + '</span>' + gm + '</p>' +
+        '<p class="pd-palace-k">' + esc(pl.head) + '</p>' +
+        '<p class="pd-body">' + esc(after(pl.body, 210)) + '</p>' +
+        '</div>';
+    }).join('');
+    var gmList = (wg.gongmang && wg.gongmang.pillars) || [];
+    var gmNote = gmList.length
+      ? '<p class="pd-note">공망(空亡) — ' + esc(gmList.join('·')) + '은 비어서 잘 채워지지 않는 자리입니다. 여기서 얻으려 하기보다 다른 자리에서 채우는 편이 낫습니다.</p>'
+      : '<p class="pd-note">네 기둥에는 공망(비어서 잘 채워지지 않는 자리)이 걸리지 않았습니다.</p>';
+    var body =
+      '<h2 class="pd-h2"><b>03</b>인생 네 구간 — 년주·월주·일주·시주</h2>' +
+      '<p class="pd-lead">초년의 뿌리, 청년의 사회, 중년의 나·배우자, 말년의 결실 — 네 기둥이 순서대로 열립니다.</p>' +
+      rows + gmNote;
+
+    return shell({
+      no: '03', label: '인생 네 구간',
+      rail: rail(core, 'pillars', line('pillarsLine', rep, core), 'right'),
+      body: body
+    });
+  }
+
+  /* ---------- 04. 부딪히고 붙는 자리 — 합충형파해 · 신살 ---------- */
+  function clash(core, rep) {
+    var wg = rep.wonguk || {};
+    var rel = (wg.relations || []);
+    var sinsal = (wg.sinsal || []);
+    var KIND = { good: '귀인', caution: '주의', neutral: '중립' };
+    var cnt = { '합': 0, '충': 0, '형': 0, '파': 0, '해': 0 };
+    rel.forEach(function (r) { if (cnt[r.type] != null) cnt[r.type]++; });
+    var chips = [];
+    if (cnt['합']) chips.push('<span class="pd-rel-chip is-stick">합 ' + cnt['합'] + '</span>');
+    ['충', '형', '파', '해'].forEach(function (t) {
+      if (cnt[t]) chips.push('<span class="pd-rel-chip is-break">' + t + ' ' + cnt[t] + '</span>');
+    });
+
+    var relRows = rel.slice(0, 6).map(function (r) {
+      return '<div class="pd-rel">' +
+        '<p class="pd-rel-head"><span class="pd-rel-type is-' + esc(r.type) + '">' + esc(r.type) + '</span>' +
+        esc(r.name) + '<em>' + esc(r.a) + (r.b ? '-' + esc(r.b) : '') + '</em></p>' +
+        '<p class="pd-rel-b">' + esc(after(r.body, 96)) + '</p></div>';
+    }).join('') || '<p class="pd-body">여덟 글자끼리 직접 부딪히거나 묶이는 관계는 없습니다. 환경이 만든 판에서 승부가 갈립니다.</p>';
+
+    var sinsalRows = sinsal.slice(0, 8).map(function (s) {
+      return '<div class="pd-sinsal is-' + esc(s.kind) + '">' +
+        '<p class="pd-sinsal-name">' + esc(s.name) + '<span>' + esc(s.han) + '</span></p>' +
+        '<p class="pd-sinsal-k">' + esc(KIND[s.kind] || '') + ' · ' + esc(s.base) + '</p>' +
+        '<p class="pd-sinsal-b">' + esc(after(s.head + '. ' + s.body, 78)) + '</p></div>';
+    }).join('') || '<p class="pd-body">원국에 잡히는 신살이 없습니다. 귀인은 사람으로 채우면 됩니다.</p>';
+
+    var body =
+      '<h2 class="pd-h2"><b>04</b>부딪히고 붙는 자리 — 합·충·형·파·해</h2>' +
+      '<p class="pd-lead">글자끼리 끌리고 부딪히는 자리가 곧 사건이 나는 자리입니다.</p>' +
+      '<div class="pd-rel-chips">' + chips.join('') + '</div>' +
+      '<div class="pd-sub"><h3>여덟 글자끼리의 관계</h3>' + relRows + '</div>' +
+      '<div class="pd-sub"><h3>내 사주에 실제로 있는 신살·귀인</h3>' +
+      '<div class="pd-sinsals">' + sinsalRows + '</div></div>';
+    return shell({
+      no: '04', label: '부딪히고 붙는 자리',
+      rail: rail(core, 'clash', line('clashLine', rep, core), 'left'),
+      body: body
+    });
+  }
+
+  /* ---------- 05. 10년의 흐름 — 대운 ---------- */
+  function daeun(core, rep) {
+    var d = rep.daeun;
+    if (!d || !d.current) return '';
+    var strip = (d.list || []).map(function (x, i) {
+      var now = i === d.currentIndex;
+      return '<div class="pd-dc tone-' + esc(x.tone) + (now ? ' is-now' : '') + '">' +
+        '<p class="pd-dc-age">' + x.startAge + '–' + x.endAge + '</p>' +
+        '<p class="pd-dc-char">' + esc(x.label) + '</p>' +
+        '<p class="pd-dc-ss">' + esc(x.ganSS) + '·' + esc(x.jiSS) + '</p>' +
+        '<p class="pd-dc-y">' + x.startYear + '</p>' +
+        '</div>';
+    }).join('');
+
+    var next = (d.list || [])[d.currentIndex + 1];
+    var nextCard = '<div class="pd-grid2 pd-next">' +
+      '<div class="pd-card"><p class="pd-card-head"><span class="pd-mark-sm">後</span>다음 10년</p>' +
+      '<p class="pd-card-lead">' + (next
+        ? esc(next.label + ' · ' + next.startAge + '–' + next.endAge + '세') + '<br>' +
+          esc(next.ganSS + '·' + next.jiSS) + (next.ganTheme ? ' — ' + esc(next.ganTheme) : '')
+        : '이 대운이 마지막 구간입니다.') + '</p></div>' +
+      '<div class="pd-card"><p class="pd-card-head"><span class="pd-mark-sm">年</span>2027 정미년</p>' +
+      '<p class="pd-card-lead">' + esc(rep.y2027.title) + ' — ' + esc(after(rep.y2027.body, 96)) + '</p></div></div>';
+
+    var body =
+      '<h2 class="pd-h2"><b>05</b>10년의 흐름 — 지금 대운과 다음 대운</h2>' +      '<p class="pd-lead">' + esc(d.whoText) + ' · ' + esc(d.directionText) +
+      ' — 대운수 ' + d.startAge + '세 · 지금 만 ' + d.age + '세</p>' +
+      '<div class="pd-daeun-strip">' + strip + '</div>' +
+      '<p class="pd-note">왼쪽부터 10년 단위. 금색 테두리가 지금 서 있는 구간입니다.</p>' +
+      '<div class="pd-sub"><h3>' + esc(d.head) + '</h3>' +
+      '<p class="pd-body">' + esc(d.body) + '</p>' +
+      '<p class="pd-body">' + esc(d.with2027) + '</p></div>' +
+      nextCard +
+      '<blockquote class="pd-pull">' + esc(d.current.tone === 'good'
+        ? '이 10년은 힘이 실리는 구간 — 벌어서 다음 대운에 넘겨라.'
+        : d.current.tone === 'bad'
+          ? '이 10년은 지키는 구간 — 확장보다 새는 곳을 막아라.'
+          : '이 10년은 담백한 구간 — 준비한 만큼만 나온다.') +
+      '<cite>월령 · 대운 기준</cite></blockquote>';
+
+    return shell({
+      no: '05', label: '10년의 흐름',
+      rail: rail(core, 'daeun', line('daeunLine', rep, core), 'right'),
+      body: body
+    });
+  }
+
+  /* ---------- 06. 지금 고민 맞춤 처방 ---------- */
   function concernBlock(cn) {
     if (!cn) return '';
     var basis = cn.basis.map(function (t) { return '<p class="pd-body">' + esc(t) + '</p>'; }).join('');
@@ -161,21 +389,20 @@
       return '<div class="pd-li is-trap"><span class="pd-k">' + esc(t.k) + '</span>' +
         '<span class="pd-v">' + esc(t.v) + '</span></div>';
     }).join('');
-    return '<section class="pd-sheet pd-page">' +
-      runhead('02', '맞춤 처방') +
-      '<h2 class="pd-h2"><b>02</b>지금 고민 맞춤 처방 — ' + esc(cn.label) + '</h2>' +
-      '<p class="pd-lead">' + esc(cn.lead) + '</p>' +
-      '<div class="pd-cols">' + basis + '</div>' +
-      '<div class="pd-sub"><h3>지금 할 일</h3>' + moves + '</div>' +
-      '<blockquote class="pd-pull">' + esc(cn.yearLine) + '<cite>2027 정미년 · 내 사주 기준</cite></blockquote>' +
-      '<div class="pd-sub"><h3>피해야 할 함정</h3>' + traps + '</div>' +
-      '<div class="pd-timing"><p><b>언제 움직일까</b> ' + esc(cn.timing) + '</p>' +
-      '<p><b>기운 채우기</b> ' + esc(cn.rxLine) + '</p></div>' +
-      folio('02') +
-      '</section>';
+    return shell({
+      no: '06', label: '맞춤 처방',
+      body: '<h2 class="pd-h2"><b>06</b>지금 고민 맞춤 처방 — ' + esc(cn.label) + '</h2>' +
+        '<p class="pd-lead">' + esc(cn.lead) + '</p>' +
+        '<div class="pd-cols">' + basis + '</div>' +
+        '<div class="pd-sub"><h3>지금 할 일</h3>' + moves + '</div>' +
+        '<blockquote class="pd-pull">' + esc(cn.yearLine) + '<cite>2027 정미년 · 내 사주 기준</cite></blockquote>' +
+        '<div class="pd-sub"><h3>피해야 할 함정</h3>' + traps + '</div>' +
+        '<div class="pd-timing"><p><b>언제 움직일까</b> ' + esc(cn.timing) + '</p>' +
+        '<p><b>기운 채우기</b> ' + esc(cn.rxLine) + '</p></div>'
+    });
   }
 
-  /* ---------- 03. 돈 새는 구멍 & 보완 규칙 ---------- */
+  /* ---------- 07. 돈 새는 구멍 & 보완 규칙 ---------- */
   function leakBlock(core, rep) {
     var lf = rep.leakFix;
     if (!lf) return '';
@@ -187,28 +414,26 @@
       return '<div class="pd-li"><span class="pd-k">' + esc(f.k) + '</span>' +
         '<span class="pd-v">' + esc(f.v) + '</span></div>';
     }).join('');
-    return '<section class="pd-sheet pd-page">' +
-      runhead('03', '돈 새는 구멍') +
-      '<h2 class="pd-h2"><b>03</b>돈 새는 구멍 &amp; 현실 보완 전략</h2>' +
+    var body =
+      '<h2 class="pd-h2"><b>07</b>돈 새는 구멍 &amp; 현실 보완 전략</h2>' +
       '<p class="pd-lead">' + esc(lf.lead) + '</p>' +
       '<div class="pd-grid2">' + cards +
-      '<div class="pd-card"><p class="pd-card-head"><span class="pd-mark-sm">契</span>2027년 계약·명의 리스크</p>' +
+      '<div class="pd-card is-wide"><p class="pd-card-head"><span class="pd-mark-sm">契</span>2027년 계약·명의 리스크</p>' +
       '<p class="pd-card-lead">' + esc(lf.contract) + '</p></div></div>' +
-      '<figure class="pd-fig"><img src="assets/img/cut-money-leak.jpg?v=20261130h" alt="">' +
-      '<figcaption>CUT 01 · 황금 저울과 붉은 실 — 돈이 새는 자리</figcaption></figure>' +
-      '<div class="pd-sub"><h3>현실 보완 처방 — 오늘부터 적용할 규칙</h3>' + fixes + '</div>' +
-      '<div class="pd-bubble"><img src="' + tellerFor(core).faceJpg + '" alt="">' +
-      '<div><p class="pd-bubble-k">' + esc(tellerFor(core).name) + '의 한마디</p>' +
-      '<p>돈은 버는 순서보다 막는 순서가 먼저야. 위 네 줄만 지켜도 새는 양이 눈에 띄게 줄어.</p></div></div>' +
-      folio('03') +
-      '</section>';
+      '<div class="pd-sub"><h3>현실 보완 처방 — 오늘부터 적용할 규칙</h3>' + fixes + '</div>';
+
+    return shell({
+      no: '07', label: '돈 새는 구멍',
+      rail: rail(core, 'money-leak', line('leakLine', rep, core), 'left', '돈 새는 구멍'),
+      body: body
+    });
   }
 
-  /* ---------- 04. 4대 재물 영역 ---------- */
-  function domains(rep) {
+  /* ---------- 08. 4대 재물 영역 ---------- */
+  function domains(core, rep) {
     var list = (rep.domains && rep.domains.list) || [];
     var cards = list.map(function (d) {
-      var bullets = d.bullets.slice(0, 3).map(function (b) {
+      var bullets = d.bullets.slice(0, 2).map(function (b) {
         return '<div class="pd-li"><span class="pd-k">' + esc(b.k) + '</span>' +
           '<span class="pd-v">' + esc(b.v) + '</span></div>';
       }).join('');
@@ -217,28 +442,21 @@
         '<p class="pd-card-lead">' + esc(d.head) + '</p>' +
         bullets + '</div>';
     }).join('');
-    return '<section class="pd-sheet pd-page">' +
-      runhead('04', '4대 재물 영역') +
-      '<h2 class="pd-h2"><b>04</b>2027년 4대 재물 영역</h2>' +
+    var body =
+      '<h2 class="pd-h2"><b>08</b>2027년 4대 재물 영역</h2>' +
       '<p class="pd-lead">현금흐름·투자 · 사업·수익모델 · 계약·문서·리스크 · 부동산·자산 증식 — 네 갈래로 2027 정미년을 풉니다.</p>' +
       '<div class="pd-grid2">' + cards + '</div>' +
-      '<figure class="pd-fig"><img src="assets/img/cut-realestate.jpg?v=20261130h" alt="">' +
-      '<figcaption>CUT 02 · 배산임수와 나침반 — 2027 부동산·입지</figcaption></figure>' +
       '<blockquote class="pd-pull">부동산은 네게 부족한 ' + esc(rep.yongsin.yongEl) + ' 기운의 방위에서 사라. ' +
-      esc(rep.yongsin.rx.dir) + ' 쪽이 네 돈을 덜 흘린다.<cite>월령 · 부동산 방위 기준</cite></blockquote>' +
-      folio('04') +
-      '</section>';
+      esc(rep.yongsin.rx.dir) + ' 쪽이 네 돈을 덜 흘린다.<cite>월령 · 부동산 방위 기준</cite></blockquote>';
+
+    return shell({
+      no: '08', label: '4대 재물 영역',
+      rail: rail(core, 'realestate', line('estateLine', rep, core), 'right', '부동산·입지'),
+      body: body
+    });
   }
 
-  /* 잡지 지면에 맞춰 한 문장만 (첫 문장이 없으면 58자에서 자른다) */
-  function shorten(text, max) {
-    var t = String(text || '');
-    var i = t.indexOf('. ');
-    if (i > 0 && i < max) return t.slice(0, i + 1);
-    return t.length > max ? t.slice(0, max - 1) + '…' : t;
-  }
-
-  /* ---------- 05. 12개월 ---------- */
+  /* ---------- 09. 12개월 ---------- */
   function months(rep) {
     var rows = rep.months.map(function (m) {
       var bars = '';
@@ -261,18 +479,17 @@
       }).join('');
     } catch (e) { quarters = ''; }
 
-    return '<section class="pd-sheet pd-page">' +
-      runhead('05', '12개월') +
-      '<h2 class="pd-h2"><b>05</b>2027년 12개월 — 돈·계약 타이밍</h2>' +
-      '<table class="pd-table"><thead><tr><th>달</th><th>구간</th><th>흐름</th><th>할 일</th></tr></thead>' +
-      '<tbody>' + rows + '</tbody></table>' +
-      '<p class="pd-note">월 구분은 달력이 아니라 계절이 바뀌는 날(절입일) 기준입니다.</p>' +
-      (quarters ? '<div class="pd-sub"><h3>네 구간 자금 전략</h3><div class="pd-quarters">' + quarters + '</div></div>' : '') +
-      folio('05') +
-      '</section>';
+    return shell({
+      no: '09', label: '12개월',
+      body: '<h2 class="pd-h2"><b>09</b>2027년 12개월 — 돈·계약 타이밍</h2>' +
+        '<table class="pd-table"><thead><tr><th>달</th><th>구간</th><th>흐름</th><th>할 일</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>' +
+        '<p class="pd-note">월 구분은 달력이 아니라 계절이 바뀌는 날(절입일) 기준입니다.</p>' +
+        (quarters ? '<div class="pd-sub"><h3>네 구간 자금 전략</h3><div class="pd-quarters">' + quarters + '</div></div>' : '')
+    });
   }
 
-  /* ---------- 06. 365일 ---------- */
+  /* ---------- 10. 365일 ---------- */
   function calendar(cal) {
     if (!cal) return '';
     var pick = function (arr) {
@@ -295,20 +512,18 @@
       return '<li><b>' + d.m + '/' + d.d + '</b> ' + esc(d.label) + ' · ' + esc(d.note) + '</li>';
     }).join('');
 
-    return '<section class="pd-sheet pd-page">' +
-      runhead('06', '365일') +
-      '<h2 class="pd-h2"><b>06</b>2027년 365일 재물운 — 핵심 길일·주의일</h2>' +
-      '<p class="pd-sum">좋은 흐름 <b>' + cal.summary.good + '일</b> · 보통 ' + cal.summary.mid +
-      '일 · 신중 <b>' + cal.summary.care + '일</b> (총 ' + cal.summary.total + '일)</p>' +
-      '<table class="pd-table pd-table-cal"><thead><tr><th>달</th><th>좋은 날</th><th>신중한 날</th>' +
-      '<th>주요 길일</th><th>주의일</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="pd-grid2 pd-toplists">' +
-      '<div><p class="pd-sub-h">가장 좋은 날</p><ul class="pd-list">' + topGood + '</ul></div>' +
-      '<div><p class="pd-sub-h">가장 조심할 날</p><ul class="pd-list">' + topCare + '</ul></div>' +
-      '</div>' +
-      foot() +
-      folio('06') +
-      '</section>';
+    return shell({
+      no: '10', label: '365일', foot: true,
+      body: '<h2 class="pd-h2"><b>10</b>2027년 365일 재물운 — 핵심 길일·주의일</h2>' +
+        '<p class="pd-sum">좋은 흐름 <b>' + cal.summary.good + '일</b> · 보통 ' + cal.summary.mid +
+        '일 · 신중 <b>' + cal.summary.care + '일</b> (총 ' + cal.summary.total + '일)</p>' +
+        '<table class="pd-table pd-table-cal"><thead><tr><th>달</th><th>좋은 날</th><th>신중한 날</th>' +
+        '<th>주요 길일</th><th>주의일</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<div class="pd-grid2 pd-toplists">' +
+        '<div><p class="pd-sub-h">가장 좋은 날</p><ul class="pd-list">' + topGood + '</ul></div>' +
+        '<div><p class="pd-sub-h">가장 조심할 날</p><ul class="pd-list">' + topCare + '</ul></div>' +
+        '</div>'
+    });
   }
 
   function foot() {
@@ -325,15 +540,19 @@
     var body = '<article class="pd-doc">' +
       cover(o.core, o.rep) +
       chart(o.core, o.rep) +
+      gyeok(o.core, o.rep) +
+      palaces(o.core, o.rep) +
+      clash(o.core, o.rep) +
+      daeun(o.core, o.rep) +
       concernBlock(o.concern) +
       leakBlock(o.core, o.rep) +
-      domains(o.rep) +
+      domains(o.core, o.rep) +
       months(o.rep) +
       calendar(o.cal);
     body += '</article>';
     return body;
   }
 
-  root.PrintDoc = { build: build, version: 'v5-magazine' };
+  root.PrintDoc = { build: build, version: 'v5-magazine-rail' };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PrintDoc;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

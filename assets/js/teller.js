@@ -104,6 +104,12 @@
     setHTML('cutLeakLine', Cuts().leakLine(rep, current));
     setHTML('cutContractLine', Cuts().contractLine(rep, current));
     setHTML('cutEstateLine', Cuts().estateLine(rep, current));
+    /* 5개 파트 요약 컷신 — 컷과 말풍선만 읽어도 그 장의 결론이 잡히게 */
+    setHTML('cutStrengthLine', Cuts().strengthLine(rep, current));
+    setHTML('cutStructureLine', Cuts().structureLine(rep, current));
+    setHTML('cutPillarsLine', Cuts().pillarsLine(rep, current));
+    setHTML('cutClashLine', Cuts().clashLine(rep, current));
+    setHTML('cutDaeunLine', Cuts().daeunLine(rep, current));
   }
 
   function fillGunghap(res) {

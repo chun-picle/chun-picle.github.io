@@ -1662,6 +1662,147 @@ html:not(.is-free-open) .free-open-note { display: none; }
     page-break-after: always;
   }
   .pd-sheet:last-child { break-after: auto; page-break-after: auto; }
+
+  /* ---------- 컷신 레일 — 본문 한쪽에 작게 세우는 편집 칼럼 ---------- */
+  .pd-page.has-rail {
+    display: grid;
+    grid-template-columns: 1fr 40mm;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 6mm;
+    align-content: start;
+  }
+  .pd-page.has-rail.rail-left { grid-template-columns: 40mm 1fr; }
+  .pd-page.has-rail .pd-runhead,
+  .pd-page.has-rail .pd-h2 { grid-column: 1 / -1; }
+  .pd-page.has-rail .pd-pagebody { grid-column: 1; grid-row: 3; min-width: 0; }
+  .pd-page.has-rail.rail-left .pd-pagebody { grid-column: 2; }
+  .pd-page.has-rail .pd-rail { grid-column: 2; grid-row: 3; }
+  .pd-page.has-rail.rail-left .pd-rail { grid-column: 1; }
+  .pd-rail { align-self: start; }
+  .pd-rail-fig { margin: 0; break-inside: avoid; }
+  .pd-rail-fig img {
+    display: block; width: 100%; height: 62mm; object-fit: cover; object-position: center 30%;
+    border-radius: 2mm; border: 1px solid rgba(217, 182, 90, .34);
+  }
+  .pd-rail-fig figcaption {
+    margin-top: 1.4mm; font-family: var(--sans); font-size: 5.6pt; letter-spacing: .12em;
+    color: rgba(234, 228, 216, .6); line-height: 1.4;
+  }
+  .pd-rail-fig figcaption b { color: #D9B65A; font-weight: 700; letter-spacing: .16em; }
+  .pd-rail-bubble {
+    margin-top: 2.6mm; padding-top: 2.4mm;
+    border-top: 1px solid rgba(217, 182, 90, .3);
+  }
+  .pd-rail-face {
+    width: 6.6mm; height: 6.6mm; border-radius: 50%; object-fit: cover; object-position: center;
+    border: 1px solid rgba(217, 182, 90, .45); flex: 0 0 auto;
+  }
+  .pd-rail-who {
+    display: flex; align-items: center; gap: 1.6mm;
+    font-family: var(--sans); font-size: 5.6pt; letter-spacing: .1em;
+    color: rgba(217, 182, 90, .92); line-height: 1.3;
+  }
+  .pd-rail-k {
+    font-family: var(--sans); font-size: 5.4pt; letter-spacing: .1em;
+    color: rgba(217, 182, 90, .92); line-height: 1.3;
+  }
+  .pd-rail-line {
+    margin-top: 1.4mm; font-size: 6.8pt; line-height: 1.62; letter-spacing: -.01em;
+    color: rgba(243, 237, 226, .88); word-break: keep-all;
+  }
+  .pd-rail-line b { color: #F2E3B8; font-weight: 600; }
+
+  /* 격국 페이지 */
+  .pd-gyeok {
+    margin-top: 1mm; padding: 3mm 3.6mm 3.2mm; border-radius: 2.2mm;
+    border: 1px solid rgba(217, 182, 90, .28); border-left: 2pt solid rgba(217, 182, 90, .6);
+    background: rgba(236, 230, 218, .04); break-inside: avoid;
+  }
+  .pd-gyeok-name { font-size: 13pt; color: #F7F1E4; letter-spacing: -.01em; }
+  .pd-gyeok-name span {
+    display: block; margin-top: .6mm; font-family: var(--sans); font-size: 6.4pt;
+    letter-spacing: .14em; color: rgba(217, 182, 90, .9);
+  }
+  .pd-nature { margin-top: 3mm; }
+
+  /* 4대 궁 */
+  .pd-palace {
+    margin-top: 3mm; padding: 2.6mm 0 2.8mm; border-top: 1px solid rgba(234, 228, 216, .14);
+    break-inside: avoid;
+  }
+  .pd-palace-head {
+    font-size: 9.2pt; color: #F7F1E4; display: flex; align-items: baseline; gap: 2.6mm;
+  }
+  .pd-palace-head span {
+    font-family: var(--sans); font-size: 6.2pt; letter-spacing: .12em; color: rgba(217, 182, 90, .85);
+  }
+  .pd-palace-k { margin-top: .8mm; font-size: 7.6pt; color: rgba(234, 228, 216, .7); overflow-wrap: anywhere; }
+  .pd-palace-gm {
+    font-family: var(--sans); font-size: 5.6pt; letter-spacing: .06em;
+    color: #E5A196; border: 1px solid rgba(229, 161, 150, .4); border-radius: 1mm;
+    padding: .3mm 1.2mm;
+  }
+
+  /* 십성 분포 */
+  .pd-ss-chips { display: flex; flex-wrap: wrap; gap: 1.4mm; margin-top: 2mm; }
+  .pd-ss-chip {
+    font-family: var(--sans); font-size: 6.6pt; letter-spacing: .04em;
+    color: rgba(234, 228, 216, .38); border: 1px solid rgba(234, 228, 216, .14);
+    border-radius: 1mm; padding: .8mm 1.8mm;
+  }
+  .pd-ss-chip.is-on { color: #F3EDE2; border-color: rgba(217, 182, 90, .45); background: rgba(217, 182, 90, .1); }
+  .pd-ss-chip b { margin-left: 1.2mm; color: #D9B65A; font-weight: 700; }
+
+  /* 관계 · 다음 대운 */
+  .pd-rel { padding: 1.6mm 0; border-bottom: 1px dotted rgba(234, 228, 216, .16); break-inside: avoid; }
+  .pd-rel:last-child { border-bottom: 0; }
+  .pd-rel-head { display: flex; align-items: center; gap: 1.8mm; font-size: 8.4pt; color: #F7F1E4; }
+  .pd-rel-head em { font-style: normal; font-family: var(--sans); font-size: 6.4pt; color: rgba(234, 228, 216, .48); }
+  .pd-rel-type {
+    font-family: var(--sans); font-size: 6.4pt; letter-spacing: .04em; color: #6FBF9E;
+    border: 1px solid rgba(111, 191, 158, .4); border-radius: 1mm; padding: .3mm 1.4mm;
+  }
+  .pd-rel-type.is-break {
+    color: #E5A196; border-color: rgba(229, 161, 150, .4);
+  }
+  .pd-rel-b { font-size: 7.2pt; line-height: 1.55; color: rgba(234, 228, 216, .72); margin-top: .8mm; }
+  .pd-next { margin-top: 3mm; }
+  .pd-grid2 .pd-card.is-wide { grid-column: 1 / -1; }
+
+  /* 합충·신살 */
+  .pd-rel-chips { display: flex; flex-wrap: wrap; gap: 1.6mm; margin-top: 2.6mm; }
+  .pd-rel-chip {
+    font-family: var(--sans); font-size: 6.8pt; letter-spacing: .06em;
+    padding: .9mm 2mm; border-radius: 1.2mm; border: 1px solid rgba(234, 228, 216, .2);
+  }
+  .pd-rel-chip.is-stick { color: #6FBF9E; border-color: rgba(111, 191, 158, .45); }
+  .pd-rel-chip.is-break { color: #E5A196; border-color: rgba(229, 161, 150, .45); }
+  .pd-sinsals { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; }
+  .pd-sinsal {
+    border: 1px solid rgba(234, 228, 216, .14); border-radius: 1.8mm;
+    padding: 2mm 2.4mm; background: rgba(236, 230, 218, .03); break-inside: avoid;
+  }
+  .pd-sinsal.is-good { border-color: rgba(111, 191, 158, .38); }
+  .pd-sinsal.is-caution { border-color: rgba(229, 161, 150, .38); }
+  .pd-sinsal-name { font-size: 8.2pt; color: #F7F1E4; }
+  .pd-sinsal-name span { font-size: 6.4pt; color: rgba(217, 182, 90, .8); margin-left: 1.2mm; }
+  .pd-sinsal-k { font-family: var(--sans); font-size: 5.8pt; letter-spacing: .1em; color: rgba(234, 228, 216, .5); margin-top: .6mm; }
+  .pd-sinsal-b { font-size: 7pt; color: rgba(234, 228, 216, .8); margin-top: .8mm; line-height: 1.5; }
+
+  /* 대운 스트립 */
+  .pd-daeun-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1mm; margin-top: 2.4mm; }
+  .pd-dc {
+    border: 1px solid rgba(234, 228, 216, .14); border-radius: 1.4mm;
+    padding: 1.6mm .8mm; text-align: center; background: rgba(236, 230, 218, .03);
+  }
+  .pd-dc.is-now { border-color: rgba(217, 182, 90, .75); background: rgba(217, 182, 90, .12); }
+  .pd-dc-age { font-size: 5.8pt; color: rgba(234, 228, 216, .58); }
+  .pd-dc-char { font-size: 9.6pt; color: #F7F1E4; letter-spacing: .04em; line-height: 1.3; }
+  .pd-dc-ss { font-size: 5.4pt; color: rgba(217, 182, 90, .82); }
+  .pd-dc-y { font-size: 5.2pt; color: rgba(234, 228, 216, .42); }
+  .pd-dc.tone-good { box-shadow: inset 0 -2px 0 rgba(111, 191, 158, .7); }
+  .pd-dc.tone-bad { box-shadow: inset 0 -2px 0 rgba(229, 161, 150, .7); }
+
   .pd-sheet::after {
     content: "";
     position: absolute; left: 14mm; right: 14mm; bottom: 9mm; height: 1px;
