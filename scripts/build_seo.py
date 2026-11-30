@@ -48,7 +48,7 @@ YEAR_LABEL = "2027 정미년"
 YEAR_SHORT = "丁未 · 2027"
 PUBLISH_DATE = "2026-11-24"          # 최초 발행일 (JSON-LD datePublished)
 BUILD_DATE = datetime.date.today().isoformat()   # 생성일 (sitemap lastmod, dateModified)
-CSS_VERSION = "20261130c"
+CSS_VERSION = "20261130d"
 CONTACT_EMAIL = "wolryeong.saju@gmail.com"   # 문의 메일 (사이트 푸터·약관과 동일)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -527,8 +527,8 @@ class Ctx:
 
 FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
-    "%3Crect width='64' height='64' rx='14' fill='%2314120F'/%3E"
-    "%3Ctext x='32' y='43' font-size='30' font-family='serif' fill='%23F7F4EE' "
+    "%3Crect width='64' height='64' rx='14' fill='%230B2A26'/%3E"
+    "%3Ctext x='32' y='43' font-size='30' font-family='serif' fill='%23F0DFAC' "
     "text-anchor='middle'%3E%E6%9C%88%3C/text%3E%3C/svg%3E"
 )
 
