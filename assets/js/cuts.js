@@ -21,7 +21,7 @@
       faceWebp: 'assets/img/face-m.webp?v=20261130e',
       faceJpg: 'assets/img/face-m.jpg?v=20261130e',
       panel1: { webp: 'assets/img/intro-1.webp?v=20261130e', jpg: 'assets/img/intro-1.jpg?v=20261130e', pos: 'center 16%' },
-      panel2: { webp: 'assets/img/intro-2.webp?v=20261130e', jpg: 'assets/img/intro-2.jpg?v=20261130e', pos: 'center 62%' },
+      panel2: { webp: 'assets/img/intro-2.webp?v=20261130e', jpg: 'assets/img/intro-2.jpg?v=20261130e', pos: 'center 32%' },
       alt1: '검은 예복을 입은 남자 사주가가 붉은 인연의 실과 엽전을 쥐고 사주를 읽는 컷',
       alt2: '어두운 방에서 금빛 사주 판을 내려다보는 남자 사주가의 컷'
     },
