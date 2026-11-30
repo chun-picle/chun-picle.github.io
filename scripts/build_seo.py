@@ -525,12 +525,9 @@ class Ctx:
 # 5. HTML 조각
 # ─────────────────────────────────────────────────────────────
 
-FAVICON = (
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
-    "%3Crect width='64' height='64' rx='14' fill='%230B2A26'/%3E"
-    "%3Ctext x='32' y='43' font-size='30' font-family='serif' fill='%23F0DFAC' "
-    "text-anchor='middle'%3E%E6%9C%88%3C/text%3E%3C/svg%3E"
-)
+#: 실제 파일 파비콘 — 네이버·구글 검색결과의 사이트 아이콘은 data URI를 읽지 않고
+#: /favicon.ico 를 직접 요청하므로, 루트에 favicon.ico(+192 PNG)를 두고 절대경로로 가리킨다.
+FAVICON = "/favicon.ico"
 
 #: Vercel Web Analytics — 모든 페이지 공통 삽입 스니펫.
 #: 정적 스크립트가 없는 환경(GitHub Pages 등)에서도 404만 나고 페이지 동작에는
@@ -547,7 +544,9 @@ window.wolryeongTrack = function (name, data) {
 HEAD_COMMON = """<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F4EE">
-<link rel="icon" href="{favicon}">
+<link rel="icon" href="{favicon}" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/favicon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
@@ -2061,7 +2060,9 @@ def check_site():
             # Vercel Web Analytics 시스템 라우트 — 저장소에 파일이 없고 배포된 Vercel이 응답한다
             if target.startswith("/_vercel/"):
                 continue
-            resolved = (path.parent / target).resolve()
+            # 사이트 루트 기준 절대경로(/favicon.ico 등)는 저장소 루트에서 찾는다
+            resolved = (ROOT / target.lstrip("/")).resolve() if target.startswith("/") \
+                else (path.parent / target).resolve()
             if target.endswith("/"):
                 resolved = resolved / "index.html"
             if not resolved.exists():
@@ -2126,7 +2127,9 @@ def check_site():
                 continue
             if target.startswith("/_vercel/"):
                 continue
-            resolved = (path.parent / target).resolve()
+            # 사이트 루트 기준 절대경로(/favicon.ico 등)는 저장소 루트에서 찾는다
+            resolved = (ROOT / target.lstrip("/")).resolve() if target.startswith("/") \
+                else (path.parent / target).resolve()
             if target.endswith("/"):
                 resolved = resolved / "index.html"
             if not resolved.exists():
