@@ -127,6 +127,11 @@
     copy: COPY
   };
 
+  /* 첫 화면은 여성 기준 사주가(남자) — 웹툰 두 컷의 크롭·대사·얼굴을 한 번 맞춰 둔다 */
+  if (doc) {
+    try { apply('f'); } catch (e) {}
+  }
+
   root.WolryeongTeller = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
