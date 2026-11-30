@@ -406,21 +406,32 @@
   function leakBlock(core, rep) {
     var lf = rep.leakFix;
     if (!lf) return '';
-    var cards = lf.leaks.map(function (x) {
-      return '<div class="pd-card"><p class="pd-card-head"><span class="pd-mark-sm">漏</span>' + esc(x.title) + '</p>' +
+    var leaks = lf.leaks || [];
+    var cards = leaks.map(function (x, i) {
+      var wide = (i === leaks.length - 1 && leaks.length % 2 === 1) ? ' is-wide' : '';
+      return '<div class="pd-card' + wide + '"><p class="pd-card-head"><span class="pd-mark-sm">漏</span>' + esc(x.title) + '</p>' +
         '<p class="pd-card-lead">' + esc(x.leak) + '</p></div>';
     }).join('');
     var fixes = lf.fixes.map(function (f) {
       return '<div class="pd-li"><span class="pd-k">' + esc(f.k) + '</span>' +
         '<span class="pd-v">' + esc(f.v) + '</span></div>';
     }).join('');
+    var atk = (rep.wealth.attack || []).slice(0, 4).map(function (m) { return m.no + '월'; }).join('·');
+    var dfn = (rep.wealth.defend || []).slice(0, 4).map(function (m) { return m.no + '월'; }).join('·');
+    var bestM = rep.wealth.best;
+    var timing = '<div class="pd-timing">' +
+      '<p><b>공격 구간</b> ' + (atk ? esc(atk) + ' — 계약·결제를 밀어도 되는 달' : '뚜렷한 공격 달이 없습니다. 12개월 표(09)에서 4~5칸 달을 고르세요.') + '</p>' +
+      '<p><b>방어 구간</b> ' + (dfn ? esc(dfn) + ' — 서명·큰 지출을 미룰 달' : '큰 방어 달이 없습니다.') + '</p>' +
+      (bestM ? '<p><b>가장 좋은 달</b> ' + bestM.no + '월 ' + esc(bestM.label) + ' — ' + esc(bestM.title) + '</p>' : '') +
+      '</div>';
     var body =
       '<h2 class="pd-h2"><b>07</b>돈 새는 구멍 &amp; 현실 보완 전략</h2>' +
       '<p class="pd-lead">' + esc(lf.lead) + '</p>' +
       '<div class="pd-grid2">' + cards +
       '<div class="pd-card is-wide"><p class="pd-card-head"><span class="pd-mark-sm">契</span>2027년 계약·명의 리스크</p>' +
       '<p class="pd-card-lead">' + esc(lf.contract) + '</p></div></div>' +
-      '<div class="pd-sub"><h3>현실 보완 처방 — 오늘부터 적용할 규칙</h3>' + fixes + '</div>';
+      '<div class="pd-sub"><h3>현실 보완 처방 — 오늘부터 적용할 규칙</h3>' + fixes + '</div>' +
+      timing;
 
     return shell({
       no: '07', label: '돈 새는 구멍',
