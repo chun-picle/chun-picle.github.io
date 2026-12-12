@@ -79,7 +79,9 @@
     if (o.least) {
       var elDisp = JA.el(o.least);
       if (elDisp === o.least && o.leastHan) elDisp = o.leastHan;
-      second += elDisp + 'の気が' + (o.leastCount || 0) + 'つだけ。';
+      second += (o.leastCount || 0) === 0
+        ? elDisp + 'の気がひとつもない。'
+        : elDisp + 'の気が' + o.leastCount + 'つだけ。';
     }
     second += 'お金がどこから漏れるか、はっきり見えるけど…';
 

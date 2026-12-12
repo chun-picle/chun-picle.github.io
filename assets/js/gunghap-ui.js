@@ -200,7 +200,7 @@
     var head = el('div', 'gh-good');
     head.appendChild(el('span', 'gh-good-no', pv.goodMonth.no + '월'));
     head.appendChild(el('span', 'pill ' + gradeClass(pv.goodMonth.grade), pv.goodMonth.grade));
-    head.appendChild(el('span', 'gh-good-label', pv.goodMonth.label + (pv.goodMonth.range ? ' · ' + pv.goodMonth.range : '')));
+    head.appendChild(el('span', 'gh-good-label', monthLabelBare(pv.goodMonth.label) + (pv.goodMonth.range ? ' · ' + pv.goodMonth.range : '')));
     card.appendChild(head);
     card.appendChild(el('p', 'gh-month-comment', pv.goodMonth.comment));
     if (!isFreeOpen()) {
@@ -374,7 +374,7 @@
       left.appendChild(el('span', 'gh-month-no', m.no + '월'));
       left.appendChild(el('span', 'pill ' + gradeClass(m.grade), m.grade));
       var body = el('div', 'gh-month-body');
-      body.appendChild(el('p', 'gh-month-label', m.label + (m.range ? ' · ' + m.range : '')));
+      body.appendChild(el('p', 'gh-month-label', monthLabelBare(m.label) + (m.range ? ' · ' + m.range : '')));
       body.appendChild(el('p', 'gh-month-comment', m.comment));
       var badge = [];
       var relWord = { '육합': '붙음(합)', '삼합': '붙음(삼합)', '충': '부딪힘(충)', '형': '어긋남(형)', '파': '금 감(파)', '해': '흠(해)' };
@@ -401,6 +401,15 @@
 
     /* 보완 처방 앞 일러스트 컷 — 가장 약한 축을 사주가 목소리로 짚는다 */
     if (window.WolryeongTeller) window.WolryeongTeller.fillGunghap(res);
+  }
+
+  /* 라벨에 이미 '2월 (...)'/'2月（...）'처럼 달이 들어 있어 왼쪽 숫자와 겹친다.
+     앞의 달 표기만 떼고 괄호도 벗겨 '입춘·정미년의 시작'처럼 본문만 남긴다. */
+  function monthLabelBare(label) {
+    return String(label || '')
+      .replace(/^\s*\d+\s*[월月]\s*/, '')
+      .replace(/^[(（]\s*/, '').replace(/\s*[)）]$/, '')
+      .trim();
   }
 
   function linkItem(title, text, where) {

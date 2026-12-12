@@ -724,7 +724,7 @@
       var best = mo.bestDays[0] || mo.days[0];
       box.innerHTML = '<p class="cal365-day-empty">日付を押すと、その日の日辰と金運の解釈がここに出ます。' +
         'この月はよい流れ <b>' + mo.good + '日</b>・慎重 <b>' + mo.care + '日</b>です。</p>' +
-        '<p class="cal365-day-hint">今月いちばんよい日は <b>' + best.m + '/' + best.d + '</b>（' + escapeHtml(JA.pillar(best.label)) + 'の日）— ' + escapeHtml(best.note) + '</p>';
+        '<p class="cal365-day-hint">この月でいちばんよい日は <b>' + best.m + '/' + best.d + '</b>（' + escapeHtml(JA.pillar(best.label)) + 'の日）— ' + escapeHtml(best.note) + '</p>';
       return;
     }
     box.innerHTML = '<p class="cd-date">' + day.m + '月' + day.d + '日（' + JA.t(day.dowName) + '）</p>' +
@@ -745,19 +745,25 @@
     if (!sec || !window.Calendar365 || !state.core) return;
     if (!state.cal) state.cal = window.Calendar365.build(state.core, rep);
     var cal = state.cal;
-    var monthNo = new Date().getMonth() + 1;
-    var mo = cal.months[monthNo - 1];
+    /* ラベルが「2027年12月」のようにずれていた問題の修正。
+       今年なら今月、そうでなければカレンダーの最初の月を無料プレビューに出す。 */
+    var nowD = new Date();
+    var sameYear = cal.year === nowD.getFullYear();
+    var mo = sameYear ? cal.months[Math.min(Math.max(nowD.getMonth() + 1, 1), 12) - 1] : cal.months[0];
 
     $('calPreviewLabel').textContent =
-      cal.year + '年' + mo.no + '月の金運吉日プレビュー（無料）';
-    $('calPreviewList').innerHTML = mo.bestDays.map(function (day) {
-      return '<div class="cal-preview-row">' +
-        '<span class="cp-date">' + day.m + '/' + day.d + '（' + escapeHtml(JA.t(day.dowName)) + '）</span>' +
-        '<span class="cp-ganji">' + escapeHtml(JA.pillar(day.label)) + 'の日</span>' +
-        '<span class="cp-note">' + escapeHtml(day.note) + '</span></div>';
-    }).join('');
+      (sameYear ? '今月（' + cal.year + '年' + mo.no + '月）' : cal.year + '年' + mo.no + '月（最初の月）') +
+      'の金運吉日プレビュー（無料）';
+    $('calPreviewList').innerHTML = mo.bestDays.slice()
+      .sort(function (a, b) { return a.d - b.d; })
+      .map(function (day) {
+        return '<div class="cal-preview-row">' +
+          '<span class="cp-date">' + day.m + '/' + day.d + '（' + escapeHtml(JA.t(day.dowName)) + '）</span>' +
+          '<span class="cp-ganji">' + escapeHtml(JA.pillar(day.label)) + 'の日</span>' +
+          '<span class="cp-note">' + escapeHtml(day.note) + '</span></div>';
+      }).join('');
     $('calPreviewNote').textContent =
-      '2027年の一年では、よい流れ ' + cal.summary.good + '日・慎重 ' + cal.summary.care +
+      cal.year + '年の一年では、よい流れ ' + cal.summary.good + '日・慎重 ' + cal.summary.care +
       '日。残りの月の吉日と慎重日は、有料レポートで365日すべて見られます。';
     sec.hidden = false;
     updateCalPreviewLock();

@@ -320,7 +320,7 @@
     var dJi = core.dayJi;
     var out = [];
     var usedTitles = {};
-    var usedStrength = {}, rxCount = {};
+    var rxCount = {};
     var REL_ORDER = ['충', '형', '해', '파', '합'];
 
     function push(mon, range) {
@@ -360,25 +360,37 @@
       var favBank = C.MONTH_FAV[fav === 'mid' ? 'mid' : fav];
       var favSentence = favBank[out.length % favBank.length].replace('{el}', JA.el(favEl));
 
-      var title = C.MONTH_HEAD[ss] + ' — ' + C.MONTH_TAIL[ssJi];
-      if (usedTitles[title]) title = title + '（' + (out.length + 1) + '月）';
+      var monthNo = out.length + 1;
+      var rxKind = gradeOf(score) >= 4 ? 'attack' : gradeOf(score) <= 2 ? 'defend' : 'mid';
+      var toneTag = rxKind === 'attack' ? '押す月' : rxKind === 'defend' ? '守る月' : '整える月';
+      var title = C.MONTH_HEAD[ss] + ' — ' + C.MONTH_TAIL[ssJi] + '（' + toneTag + '）';
+      if (usedTitles[title]) title = title + '（' + monthNo + '月）';
       usedTitles[title] = true;
 
       var actMoney = C.MONTH_ACT.money[ss];
       if (fav === 'gi') actMoney += ' この月は忌神がかかっているので、新しい決済・新しい投資は作らないでください。';
 
-      var monthNo = out.length + 1;
       var scene = (C.MONTH_SCENE || [])[monthNo - 1] || '';
       var startDay = String(range || '').split('~')[0];
-      var rxKind = gradeOf(score) >= 4 ? 'attack' : gradeOf(score) <= 2 ? 'defend' : 'mid';
       var rxBank = (C.MONTH_RX || {})[rxKind] || [];
       rxCount[rxKind] = (rxCount[rxKind] || 0) + 1;
       var rx = rxBank.length
-        ? rxBank[(rxCount[rxKind] + monthNo) % rxBank.length].replace('{start}', startDay)
+        ? rxBank[(rxCount[rxKind] - 1) % rxBank.length].replace('{start}', startDay)
         : '';
-      var strengthSentence = strengthSS(st, ss);
-      if (usedStrength[ss]) strengthSentence = strengthSS(st, ssJi);
-      usedStrength[ss] = true;
+      /* 年単位の STRENGTH_SS 文は年間総運にだけ置く。月には、その月の調子に合わせた一言だけ。 */
+      var stMonth = rxKind === 'attack' ? 'push' : rxKind === 'defend' ? 'hold' : 'tidy';
+      var mHead = monthNo + '月は';
+      var strengthSentence = st.label === '신강'
+        ? (stMonth === 'push' ? mHead + '力が余る命式の勢いをそのまま押せます。'
+          : stMonth === 'hold' ? mHead + '力が余る命式ほど、抑えて守るほうが残ります。'
+            : mHead + '力が余る命式なので、勢いを一つに絞ると残ります。')
+        : st.label === '신약'
+          ? (stMonth === 'push' ? mHead + '力の薄い命式なので、押す場面を一つに絞ってください。'
+            : stMonth === 'hold' ? mHead + '力の薄い命式なので、体力を回復に回してください。'
+              : mHead + '力の薄い命式なので、一つを終えるつもりで組んでください。')
+          : (stMonth === 'push' ? mHead + '力のバランスが取れているので、押すならここです。'
+            : stMonth === 'hold' ? mHead + '力が取れていても守りを優先してください。'
+              : mHead + '力のバランスが取れているので、無理も無策も要りません。');
       if (rx) actMoney += ' ' + rx;
 
       var actRelation = C.MONTH_ACT.rel[ssJi];
@@ -564,7 +576,8 @@
         : (ssMap[jeongStar] > 0 && ssMap[pyeonStar] > 0) ? 'both'
           : ssMap[jeongStar] > 0 ? 'jeong' : 'pyeon';
     var LD = C.LOVE_DETAIL || {};
-    var starStateText = (LD.starState || {})[starStateKey] || '';
+    var starStateText = ((LD.starState || {})[starStateKey] || '').replace('{jeong}', JA.tenGod(jeongStar))
+      .replace('{pyeon}', JA.tenGod(pyeonStar));
     var partnerTypeText = (LD.partnerType || {})[dayJiSS] || '';
     var cautionText = (LD.caution || {})[dayJiSS] || '';
     var meetingPlaceText = (LD.meetingPlace || {})[dayJiSS] || '';
@@ -602,9 +615,7 @@
         { k: '2027年 ご縁・財運のタイミング', v: spouseMonths.length
           ? spouseMonthText + 'に' + spouseWho + 'の気が入ってきます。関係の大きな決断と共同のお金の約束は、この月に条件を確認して決めてください。'
           : '2027年は配偶者の星が入る月がはっきりしません。関係の大きな決断は攻撃区間に、共同出費は防御区間を避けて決めてください。' },
-        { k: '一緒に守るルール', v: '共同口座と個人口座を分け、名義・住宅ローン・保証は関係が良い時ほど文書に残してください。お金運はそのルールの上で長持ちします。' },
-        { k: 'お金になる相手のタイプ', v: partnerTypeText },
-        { k: '注意パターン', v: cautionText }
+        { k: '一緒に守るルール', v: '共同口座と個人口座を分け、名義・住宅ローン・保証は関係が良い時ほど文書に残してください。お金運はそのルールの上で長持ちします。' }
       ]
     };
     if (starStateText) spouse.body += ' ' + starStateText;
@@ -639,7 +650,7 @@
         { k: '防御する月', v: defend.length
           ? defendText + ' — 無理な日程・大きな決済を避け、検診と保険の点検はその前に済ませてください。'
           : '2027年に大きな防御月はありません。それでも四半期に一度は体と帳簿を一緒に点検してください。' },
-        { k: '体の処方', v: C.HEALTH_EL[weakestEl].routine + '。（伝統的な解釈による予防の観点であり、医学的な診断ではありません。）' }
+        { k: '体の処方', v: C.HEALTH_EL[weakestEl].routine + '。' }
       ]
     };
 
@@ -648,16 +659,15 @@
     var loveMonths = months.filter(function (m) {
       return spouseStars.indexOf(m.ganSS) >= 0 || spouseStars.indexOf(m.jiSS) >= 0 || m.rel.indexOf('합') >= 0;
     });
-    var loveHead = spouseCount === 0
-      ? 'ご縁の気が表では薄い構造 — 2027年は待つより場所作りが先'
-      : '配偶者の宮 ' + JA.tenGod(dayJiSS) + ' ・ ご縁の気' + spouseCount + 'つ — 関係の質がはっきりした構造';
+    var loveHead = (dohwa && hongyeom) ? '桃華・紅艶の両方がある構造 — 縁が自然に集まる年'
+      : dohwa ? '桃華がある構造 — 人を引きつける力が出る年'
+        : hongyeom ? '紅艶がある構造 — 近づく人を選ぶ目が結果を分ける年'
+          : spouseCount === 0 ? 'ご縁の気が表では薄い構造 — 2027年は待つより場所作りが先'
+            : '2027年は関係の形がはっきり動く年 — 相手を見る目が結果を分けます';
     var charmKey = (dohwa && hongyeom) ? 'both' : dohwa ? 'dohwa' : hongyeom ? 'hongyeom' : 'none';
     var charmText = (LD.charm || {})[charmKey] || '';
     var loveBody = C.LIFE_TEXT.loveYear[ySS] + ' ' +
-      '配偶者の場所（日支 ' + JA.branch(dayJiH) + '）の気は' + JA.tenGod(dayJiSS) + 'なので、' + sentHead(C.SPOUSE_PALACE[dayJiSS], 1) + ' ' +
-      (starStateText ? starStateText + ' ' : '') +
       (charmText ? charmText + ' ' : '') +
-      (partnerTypeText ? partnerTypeText + ' ' : '') +
       '2027年の未の文字は自分の場所と' + (yRel.length ? relJoin(yRel) + 'で絡み、関係の形が実際に動きやすい年です。' : '直接ぶつからないため、関係の大きな枠は維持される年です。');
     var love = {
       key: 'love', title: '恋愛・結婚運 2027', mark: '愛', who: 'nyang', group: 'life',
@@ -665,7 +675,6 @@
       body: loveBody,
       line: '恋愛運は見てあげる。でも大事なのはタイミングより相手を見る目。',
       bullets: [
-        { k: 'ご縁の質', v: '配偶者の宮 ' + JA.tenGod(dayJiSS) + ' — ' + sentHead(C.SPOUSE_PALACE[dayJiSS], 2) },
         { k: '2027年 出会いのタイミング', v: loveMonths.length
           ? monthNames(loveMonths, 4) + 'にご縁の気が届きます。約束や集まりをこの月に集めておいてください。'
           : '2027年にご縁が集まる月ははっきりしません。仕事と趣味の場所を着実に守るほうが早いです。' },
@@ -700,8 +709,7 @@
         ? elJoin(weakEls) + 'の気が空き、' + C.HEALTH_EL[weakestEl].organ + '側を先にケアしなければならず、'
         : '五つの気が大きく欠けていないため土台は無難で、') +
       (overEl ? JA.el(overEl) + 'の気が' + counts[overEl] + 'つで余る側が過剰になりやすいです。' : '余る気もないため季節のリズムが核心です。') +
-      '減らすべき気（忌神）は' + JA.el(giEl) + 'なので、' + C.SEASON_EL[giEl].q.split(/\s*[·・]\s*/)[0] + 'に無理な日程を集めないことが2027年の健康の核心です。' +
-      '伝統的な解釈による予防の観点であり、医学的な診断ではありません。';
+      '減らすべき気（忌神）は' + JA.el(giEl) + 'なので、' + C.SEASON_EL[giEl].q.split(/\s*[·・]\s*/)[0] + 'に無理な日程を集めないことが2027年の健康の核心です。';
     var health = {
       key: 'health', title: '健康運 2027', mark: '命', who: 'nyang', group: 'life',
       head: healthHead,
@@ -709,8 +717,7 @@
       line: '健康運は正直に言う。病気になったらお金も何もない。',
       bullets: [
         { k: '体の土台', v: JA.strength(st.label) + ' ・ 弱い側は' + JA.el(weakestEl) + 'の気（' + C.HEALTH_EL[weakestEl].organ + '）' + (overEl ? '、余る側は' + JA.el(overEl) + 'の気' : '') + '。' },
-        { k: '2027年 注意する季節', v: C.SEASON_EL[giEl].q + ' — ' + C.SEASON_EL[giEl].v },
-        { k: '回復ルーティン', v: C.HEALTH_EL[weakestEl].routine + '。' }
+        { k: '2027年 注意する季節', v: C.SEASON_EL[giEl].q + ' — ' + C.SEASON_EL[giEl].v }
       ],
       seasons: seasons
     };

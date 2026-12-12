@@ -291,6 +291,7 @@
   },
   "freeReading": {
    "balanceLine": "오행은 {most}({mostHan}) {mostCount}개로 가장 많고, {least}({leastHan}) {leastCount}개로 가장 적습니다.",
+   "balanceLineZero": "오행은 {most}({mostHan}) {mostCount}개로 가장 많고, {least}({leastHan})는 하나도 없습니다.",
    "gateABtn": "두 사람의 돈 궁합 보기 (무료 미리보기)",
    "gateAText": "내 돈의 흐름만으로는 반쪽이에요. 함께하는 사람과 맞춰 보면 2027년 재물이 달라져요.",
    "labels": {

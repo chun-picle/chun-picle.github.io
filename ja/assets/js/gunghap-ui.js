@@ -219,7 +219,7 @@
     var head = el('div', 'gh-good');
     head.appendChild(el('span', 'gh-good-no', pv.goodMonth.no + '月'));
     head.appendChild(el('span', 'pill ' + gradeClass(pv.goodMonth.grade), gradeLabel(pv.goodMonth.grade)));
-    head.appendChild(el('span', 'gh-good-label', pv.goodMonth.label + (pv.goodMonth.range ? ' · ' + pv.goodMonth.range : '')));
+    head.appendChild(el('span', 'gh-good-label', monthLabelBare(pv.goodMonth.label) + (pv.goodMonth.range ? ' · ' + pv.goodMonth.range : '')));
     card.appendChild(head);
     card.appendChild(el('p', 'gh-month-comment', pv.goodMonth.comment));
     if (!isFreeOpen()) {
@@ -393,13 +393,13 @@
       left.appendChild(el('span', 'gh-month-no', m.no + '月'));
       left.appendChild(el('span', 'pill ' + gradeClass(m.grade), gradeLabel(m.grade)));
       var body = el('div', 'gh-month-body');
-      body.appendChild(el('p', 'gh-month-label', m.label + (m.range ? ' · ' + m.range : '')));
+      body.appendChild(el('p', 'gh-month-label', monthLabelBare(m.label) + (m.range ? ' · ' + m.range : '')));
       body.appendChild(el('p', 'gh-month-comment', m.comment));
       var badge = [];
       var relWord = { '육합': 'くっつく（合）', '삼합': 'くっつく（三合）', '충': 'ぶつかる（沖）', '형': 'ずれる（刑）', '파': 'ひびが入る（破）', '해': '傷がつく（害）' };
       if (m.personal.a) badge.push('Aの場所と' + (relWord[m.personal.a] || ja('relation', m.personal.a)));
       if (m.personal.b) badge.push('Bの場所と' + (relWord[m.personal.b] || ja('relation', m.personal.b)));
-      if (badge.length) body.appendChild(el('p', 'gh-month-badge', '今月の文字 · ' + badge.join(' / ')));
+      if (badge.length) body.appendChild(el('p', 'gh-month-badge', 'この月の文字 · ' + badge.join(' / ')));
       row.appendChild(left);
       row.appendChild(body);
       cal.appendChild(row);
@@ -420,6 +420,15 @@
 
     /* 보완 처방 앞 일러스트 컷 — 가장 약한 축을 사주가 목소리로 짚는다 */
     if (window.WolryeongTeller) window.WolryeongTeller.fillGunghap(res);
+  }
+
+  /* ラベルにすでに「2月（…）」と月が入っていて左の数字と重なる。
+     先頭の月表記を外し、括弧も外して本文だけ残す。 */
+  function monthLabelBare(label) {
+    return String(label || '')
+      .replace(/^\s*\d+\s*[월月]\s*/, '')
+      .replace(/^[(（]\s*/, '').replace(/\s*[)）]$/, '')
+      .trim();
   }
 
   function linkItem(title, text, where) {

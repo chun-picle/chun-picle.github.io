@@ -2824,3 +2824,21 @@ input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
   .cut-block.is-reverse .teller-bubble { border-left: 0; border-right: 1px solid rgba(217, 182, 90, .22); }
   .tb-line { font-size: 16px; }
 }
+
+/* ============================================================
+ * 可読性の補正 (2026-12-12) — 暗いロックボックス・トースト上の文字コントラスト 4.5:1 以上
+ * ============================================================ */
+.lock-box, .lock-box .lock-title, .lock-box .lock-desc,
+.lock-box .lock-sub, .lock-box .gate-text, .lock-box .gate-text-sm { color: #F1E7D3; }
+.lock-box .lock-title { color: #FCF5E6; }
+.lock-box .lock-desc { color: #DED5C2; }
+.lock-box .lock-sub { color: #C6BDAA; }
+.lock-box .lock-icon { color: #EBD18C; }
+.lock-box .lock-price .price-was { color: #BDB4A3; }
+.lock-box .lock-price .price-off { color: #F4B2A6; background: rgba(244, 178, 166, .14); }
+.toast {
+  color: #FCF5E6;
+  background: rgba(14, 28, 31, .97);
+  border: 1px solid rgba(217, 182, 90, .32);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .95);
+}

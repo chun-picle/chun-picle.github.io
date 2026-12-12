@@ -293,7 +293,7 @@
     var dJi = core.dayJi;
     var out = [];
     var usedTitles = {};
-    var usedStrength = {}, rxCount = {};
+    var rxCount = {};
     var REL_ORDER = ['충', '형', '해', '파', '합'];
 
     function push(mon, range) {
@@ -333,26 +333,38 @@
       var favBank = C.MONTH_FAV[fav === 'mid' ? 'mid' : fav];
       var favSentence = favBank[out.length % favBank.length].replace('{el}', favEl);
 
-      var title = C.MONTH_HEAD[ss] + ' — ' + C.MONTH_TAIL[ssJi];
-      if (usedTitles[title]) title = title + ' (' + (out.length + 1) + '월)';
+      var monthNo = out.length + 1;
+      var rxKind = gradeOf(score) >= 4 ? 'attack' : gradeOf(score) <= 2 ? 'defend' : 'mid';
+      var toneTag = rxKind === 'attack' ? '미는 달' : rxKind === 'defend' ? '지키는 달' : '정리하는 달';
+      var title = C.MONTH_HEAD[ss] + ' — ' + C.MONTH_TAIL[ssJi] + ' (' + toneTag + ')';
+      if (usedTitles[title]) title = title + ' (' + monthNo + '월)';
       usedTitles[title] = true;
 
       var actMoney = C.MONTH_ACT.money[ss];
       if (fav === 'gi') actMoney += ' 이 달은 기신이 걸려 있으니 새 결제·새 투자는 만들지 마세요.';
 
       /* 생활 장면 + 날짜 처방 — 달력의 달과 절입일을 실제로 붙인다 */
-      var monthNo = out.length + 1;
       var scene = (C.MONTH_SCENE || [])[monthNo - 1] || '';
       var startDay = String(range || '').split('~')[0];
-      var rxKind = gradeOf(score) >= 4 ? 'attack' : gradeOf(score) <= 2 ? 'defend' : 'mid';
       var rxBank = (C.MONTH_RX || {})[rxKind] || [];
       rxCount[rxKind] = (rxCount[rxKind] || 0) + 1;
       var rx = rxBank.length
-        ? rxBank[(rxCount[rxKind] + monthNo) % rxBank.length].replace('{start}', startDay)
+        ? rxBank[(rxCount[rxKind] - 1) % rxBank.length].replace('{start}', startDay)
         : '';
-      var strengthSentence = strengthSS(st, ss);
-      if (usedStrength[ss]) strengthSentence = strengthSS(st, ssJi);
-      usedStrength[ss] = true;
+      /* 해 단위 STRENGTH_SS 문은 연간 총운에만 두고, 달에는 그 달의 결에 맞춘 한 줄만 */
+      var stMonth = rxKind === 'attack' ? 'push' : rxKind === 'defend' ? 'hold' : 'tidy';
+      var mHead = monthNo + '월은 ';
+      var strengthSentence = st.label === '신강'
+        ? (stMonth === 'push' ? mHead + '힘이 넘치는 사주라 기세를 그대로 밀어도 됩니다.'
+          : stMonth === 'hold' ? mHead + '힘이 넘치는 사주일수록 눌러 지키는 쪽이 남습니다.'
+            : mHead + '힘이 넘치는 사주라 기세를 한 곳에 모으면 남습니다.')
+        : st.label === '신약'
+          ? (stMonth === 'push' ? mHead + '힘의 바탕이 얇은 사주라 미는 자리를 하나로 줄이세요.'
+            : stMonth === 'hold' ? mHead + '힘의 바탕이 얇은 사주라 회복에 힘을 쓰세요.'
+              : mHead + '힘의 바탕이 얇은 사주라 하나를 끝내는 셈으로 잡으세요.')
+          : (stMonth === 'push' ? mHead + '힘이 고른 사주라 밀어야 할 때입니다.'
+            : stMonth === 'hold' ? mHead + '힘이 고르더라도 지키는 쪽을 먼저 두세요.'
+              : mHead + '힘이 고른 사주라 무리도 무책도 필요 없습니다.');
       if (rx) actMoney += ' ' + rx;
 
       var actRelation = C.MONTH_ACT.rel[ssJi];
@@ -577,9 +589,7 @@
         { k: '2027 인연·재물 타이밍', v: spouseMonths.length
           ? spouseMonthText + '에 ' + spouseWho + '의 기운이 들어옵니다. 관계의 큰 결정과 공동 돈 약속은 이 달에 조건을 확인하고 정하세요.'
           : '2027년에는 배우자성이 들어오는 달이 뚜렷하지 않습니다. 관계의 큰 결정은 공격 구간에, 공동 지출은 방어 구간을 피해 잡으세요.' },
-        { k: '함께 지킬 규칙', v: '공동 통장과 개인 통장을 나누고, 명의·대출·보증은 관계가 좋을 때일수록 문서로 남기세요. 돈복은 그 규칙 위에서 오래갑니다.' },
-        { k: '돈이 되는 상대 유형', v: partnerTypeText },
-        { k: '주의할 패턴', v: cautionText }
+        { k: '함께 지킬 규칙', v: '공동 통장과 개인 통장을 나누고, 명의·대출·보증은 관계가 좋을 때일수록 문서로 남기세요. 돈복은 그 규칙 위에서 오래갑니다.' }
       ]
     };
     if (starStateText) spouse.body += ' ' + starStateText;
@@ -614,7 +624,7 @@
         { k: '방어할 달', v: defend.length
           ? defendText + ' — 무리한 일정·큰 결제를 피하고, 검진과 보험 점검은 그 전에 마치세요.'
           : '2027년에 큰 방어 달은 없습니다. 그래도 분기마다 한 번은 몸과 장부를 함께 점검하세요.' },
-        { k: '몸 처방', v: C.HEALTH_EL[weakestEl].routine + '. (전통 해석에 따른 예방 관점이며 의학적 진단이 아닙니다.)' }
+        { k: '몸 처방', v: C.HEALTH_EL[weakestEl].routine + '.' }
       ]
     };
 
@@ -623,16 +633,15 @@
     var loveMonths = months.filter(function (m) {
       return spouseStars.indexOf(m.ganSS) >= 0 || spouseStars.indexOf(m.jiSS) >= 0 || m.rel.indexOf('합') >= 0;
     });
-    var loveHead = spouseCount === 0
-      ? '인연의 기운이 겉으로 얇은 구조 — 2027년은 기다림보다 자리 만들기가 먼저'
-      : '배우자궁 ' + dayJiSS + ' · 인연의 기운 ' + spouseCount + '개 — 관계의 결이 분명한 구조';
+    var loveHead = (dohwa && hongyeom) ? '도화·홍염이 둘 다 있는 구조 — 인연이 자연스럽게 모이는 해'
+      : dohwa ? '도화가 있는 구조 — 사람을 끄는 힘이 나오는 해'
+        : hongyeom ? '홍염이 있는 구조 — 다가오는 사람을 고르는 눈이 결과를 가르는 해'
+          : spouseCount === 0 ? '인연의 기운이 겉으로 얇은 구조 — 2027년은 기다림보다 자리 만들기가 먼저'
+            : '2027년은 관계의 형태가 분명히 움직이는 해 — 상대 보는 눈이 결과를 가릅니다';
     var charmKey = (dohwa && hongyeom) ? 'both' : dohwa ? 'dohwa' : hongyeom ? 'hongyeom' : 'none';
     var charmText = (LD.charm || {})[charmKey] || '';
     var loveBody = C.LIFE_TEXT.loveYear[ySS] + ' ' +
-      '배우자 자리(일지 ' + dayJiH + ')의 기운은 ' + dayJiSS + '이라, ' + C.SPOUSE_PALACE[dayJiSS].split('. ')[0] + '. ' +
-      (starStateText ? starStateText + ' ' : '') +
       (charmText ? charmText + ' ' : '') +
-      (partnerTypeText ? partnerTypeText + ' ' : '') +
       '2027년 미(未) 글자는 내 자리와 ' + (yRel.length ? yRel.join('·') + '으로 얽혀, 관계의 형태가 실제로 움직이기 쉬운 해입니다.' : '직접 부딪히지 않아, 관계의 큰 틀은 유지되는 해입니다.');
     var love = {
       key: 'love', title: '연애·결혼운 2027', mark: '愛', who: 'nyang', group: 'life',
@@ -640,7 +649,6 @@
       body: loveBody,
       line: '연애운은 내가 봐줄게. 근데 현실은, 타이밍보다 상대 보는 눈이야.',
       bullets: [
-        { k: '인연의 결', v: '배우자궁 ' + dayJiSS + ' — ' + C.SPOUSE_PALACE[dayJiSS].split('. ').slice(0, 2).join('. ') + '.' },
         { k: '2027 만남 타이밍', v: loveMonths.length
           ? monthNames(loveMonths, 4) + '에 인연의 기운이 닿습니다. 약속과 모임을 이 달에 몰아 두세요.'
           : '2027년에 인연이 몰리는 달은 뚜렷하지 않습니다. 일과 취미의 자리를 꾸준히 지키는 쪽이 빠릅니다.' },
@@ -675,8 +683,7 @@
         ? weakEls.join('·') + ' 기운이 비어 ' + C.HEALTH_EL[weakestEl].organ + ' 쪽을 먼저 챙겨야 하고, '
         : '다섯 기운이 크게 비지 않아 바탕은 무난하고, ') +
       (overEl ? overEl + ' 기운이 ' + counts[overEl] + '개로 넘치는 쪽이 과해지기 쉽습니다. ' : '넘치는 기운도 없어 계절 리듬이 핵심입니다. ') +
-      '줄여야 할 기운(기신)은 ' + giEl + josaS(giEl, '이라', '라') + ', ' + C.SEASON_EL[giEl].q.split(' · ')[0] + '에 무리한 일정을 몰지 않는 것이 2027년 건강의 핵심입니다. ' +
-      '전통 해석에 따른 예방 관점이며, 의학적 진단이 아닙니다.';
+      '줄여야 할 기운(기신)은 ' + giEl + josaS(giEl, '이라', '라') + ', ' + C.SEASON_EL[giEl].q.split(' · ')[0] + '에 무리한 일정을 몰지 않는 것이 2027년 건강의 핵심입니다.';
     var health = {
       key: 'health', title: '건강운 2027', mark: '命', who: 'nyang', group: 'life',
       head: healthHead,
@@ -684,8 +691,7 @@
       line: '건강운은 솔직하게 말할게. 아프면 돈이고 뭐고 없어.',
       bullets: [
         { k: '몸의 바탕', v: st.label + ' · 약한 쪽은 ' + weakestEl + ' 기운(' + C.HEALTH_EL[weakestEl].organ + ')' + (overEl ? ', 넘치는 쪽은 ' + overEl + ' 기운' : '') + '.' },
-        { k: '2027 주의 계절', v: C.SEASON_EL[giEl].q + ' — ' + C.SEASON_EL[giEl].v },
-        { k: '회복 루틴', v: C.HEALTH_EL[weakestEl].routine + '.' }
+        { k: '2027 주의 계절', v: C.SEASON_EL[giEl].q + ' — ' + C.SEASON_EL[giEl].v }
       ],
       seasons: seasons
     };

@@ -63,7 +63,7 @@
     var second = '냥도사: ';
     if (o.least) {
       second += o.least + '(' + (o.leastHan || '') + ') 기운이 ' +
-        (o.leastCount || 0) + '개뿐이야. ';
+        ((o.leastCount || 0) === 0 ? '하나도 없어. ' : o.leastCount + '개뿐이야. ');
     }
     second += '돈이 어디서 새는지 딱 보이는데…';
 

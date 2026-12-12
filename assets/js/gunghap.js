@@ -629,7 +629,7 @@
     return {
       ilju: day.name + '일주',
       iljuHan: day.han,
-      balanceText: fillLine(FR.balanceLine || '', map),
+      balanceText: fillLine((core.counts[least] === 0 && FR.balanceLineZero ? FR.balanceLineZero : FR.balanceLine) || '', map),
       yongsinElement: least,
       yongsinText: fillLine(FR.yongsinLine || '', map),
       todayGrade: grade,
