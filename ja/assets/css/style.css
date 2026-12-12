@@ -914,7 +914,16 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .modal-price .price-off { font-size: 11.5px; background: rgba(192, 82, 68, .09); color: var(--red); }
 .pay-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
 .btn[hidden] { display: none !important; }
-.btn-gumroad { grid-column: 1 / -1; background: #FF90E8; color: #16130F; font-weight: 700; line-height: 1.35; text-align: center; padding: 14px 16px; }
+/* 결제 버튼 — Gumroad 기본 핑크(#FF90E8) 대신 월령 테마의 샴페인 골드 그라데이션.
+   글자 #16130F 대비 약 9:1, 아이보리 카드 위에서도 버튼이 묻히지 않게 안쪽 하이라이트·그림자 유지. */
+.btn-gumroad {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #EBD18C 0%, #D9B65A 48%, #B88B2E 100%);
+  color: #16130F;
+  font-weight: 700; line-height: 1.35; text-align: center; padding: 14px 16px;
+  box-shadow: 0 14px 30px -18px rgba(184, 139, 46, .7), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.btn-gumroad:hover { background: linear-gradient(135deg, #F2DB9C 0%, #E2C16B 48%, #C69B36 100%); }
 .btn-toss { background: #1B64DA; color: #fff; }
 .btn-kakao { background: #FEE500; color: #191919; }
 .btn-gumroad.is-off { opacity: .45; }
@@ -2573,7 +2582,8 @@ body.is-teasing { overflow: hidden; }
 /* ============================================================
  * v5 (2026-11-30) — 전체 다크 통일 · 성별 사주가 분기 · 본문 중간 컷
  *   앞단(웹툰)만 밤이던 톤을 리포트·폼·표·FAQ·결제까지 전부 #FBF5E9 계열로.
- *   카톡 버튼(#FEE500)·굼로드(#FF90E8)는 브랜드 색이라 그대로 둔다.
+ *   카톡 버튼(#FEE500)은 브랜드 색이라 그대로 둔다.
+ *   굼로드 버튼은 v7(2026-12-12)부터 일본어판도 샴페인 골드 그라데이션으로 테마에 맞춘다.
  * ============================================================ */
 
 /* ---------- 다크에서 다시 잡는 면·버튼·입력 ---------- */

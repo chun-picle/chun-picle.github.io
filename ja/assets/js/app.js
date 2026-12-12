@@ -194,7 +194,10 @@
     $('dmBody').textContent = rep.dayMaster.b;
 
     $('yearLine').textContent = rep.y2027.title;
-    $('yearLead').textContent = rep.y2027.body.split('. ')[0] + '.';
+    /* 일본어 본문은 이미 「。」で終わるので、英文式のピリオドを足さず末尾の句点を1つに整える。 */
+    var lead = String(rep.y2027.body || '').trim();
+    if (lead) lead = lead.replace(/[。．.]+$/, '') + '。';
+    $('yearLead').textContent = lead;
   }
 
   /* ---------- 무료 1인 진단 (v2 S1) ---------- */
