@@ -137,6 +137,12 @@
   /* 첫 화면부터 듀오 — 웹툰 두 컷의 크롭·대사·얼굴을 한 번 맞춰 둔다 */
   if (doc) {
     try { apply('f'); } catch (e) {}
+    /* app.js가 먼저 실행되므로, 기기에 저장된 리포트를 복원한 경우가 있다.
+       그때는 app.js 시점에 teller가 아직 없어 말풍선이 빈 채로 남으므로 여기서 한 번 채운다. */
+    try {
+      var boot = root.__app && root.__app.state;
+      if (boot && boot.report) { apply(boot.gender); fillSolo(boot.report); }
+    } catch (e) {}
   }
 
   root.WolryeongTeller = API;
