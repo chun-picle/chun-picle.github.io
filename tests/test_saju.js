@@ -103,7 +103,7 @@
   /* ---- 9. 잠금 코드 보안 ---- */
   check('데모 코드 제거', !CONFIG.demoCode, true);
   check('사전 발급 코드 없음', (CONFIG.accessCodes || []).length, 0);
-  check('maxCodeUses = 3', CONFIG.maxCodeUses, 3);
+  check('maxCodeUses = 1', CONFIG.maxCodeUses, 1);
 
   /* ---- 10. 심층 리포트 (신강/신약 · 용신 · 대운 · 12개월) ---- */
   var core = SajuCore.compute({

@@ -101,7 +101,7 @@ run_js_suite("v5 다크·성별 티저·잡지 PDF (test_v5.js)",
 
 # 잠금 코드 보안: 데모 코드 흔적 제거 + 사용 횟수 제한 배선
 check_file("config.js 데모 코드 제거", "assets/js/config.js",
-           ["demoCode: ''", "accessCodes: []", "maxCodeUses: 3"], ["TEST2027"])
+           ["demoCode: ''", "accessCodes: []", "maxCodeUses: 1"], ["TEST2027"])
 check_file("app.js 사용 횟수 제한", "assets/js/app.js",
            ["increment_uses_count=true", "maxCodeUses", "최대 사용 횟수"], ["TEST2027"])
 check_file("index.html 데모 코드 안내 제거", "index.html",
@@ -209,7 +209,7 @@ check_file("style.css 카카오톡 버튼 스타일", "assets/css/style.css",
 
 # 무료 오픈 모드 (2026-11-25): config 토글로 잠금/오픈을 갈아 끼운다
 check_file("config.js 무료 오픈 토글", "assets/js/config.js",
-           ["freeOpen: true", "freeOpen: false", "maxCodeUses: 3", "priceLabel: '4,900원'",
+           ["freeOpen: true", "freeOpen: false", "maxCodeUses: 1", "priceLabel: '4,900원'",
             "gumroadVerifyUrl"])
 check_file("app.js 무료 오픈 배선", "assets/js/app.js",
            ["function isFreeOpen()", "state.unlocked = isFreeOpen() || paidUnlocked",

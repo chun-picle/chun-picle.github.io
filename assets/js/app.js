@@ -1132,7 +1132,7 @@
           if (p.chargebacked) { setMsg('지급 거부(차지백) 처리된 구매입니다. 결제 내역을 확인해 주세요.', false); return; }
 
           /* 사용 횟수가 상한을 넘으면 차단 (응답의 uses는 이번 확인까지 반영된 값) */
-          var maxUses = Number(window.CONFIG.maxCodeUses) || 3;
+          var maxUses = Number(window.CONFIG.maxCodeUses) || 1;
           var uses = Number(j.uses);
           if (!isNaN(uses) && uses > maxUses) {
             var contactAddr = window.CONFIG.contactEmail;
