@@ -1,9 +1,8 @@
 /* ============================================================
- * 월령 · 사주가(四柱家) 화면 배선 (teller.js)
+ * 월령 · 양도사·냥도사 화면 배선 (teller.js)
  *
- *  - 성별에 따라 웹툰 컷·티저 얼굴·본문 말풍선의 사주가를 갈아 끼운다.
- *      여성 사용자 → 남자 사주가(intro-1·intro-2)
- *      남성 사용자 → 여자 사주가(intro-f)
+ *  - 성별과 무관하게 양도사(돈복)와 냥도사(현실 체크)가 둘 다 등장한다.
+ *  - 말풍선은 data-who="yang|nyang"으로 담당 캐릭터를 정한다.
  *  - 문구 자체는 cuts.js(순수 함수)가 만들고, 여기서는 DOM만 만진다.
  * ============================================================ */
 (function (root) {
@@ -14,18 +13,15 @@
   var $ = function (id) { return doc ? doc.getElementById(id) : null; };
   var current = 'f';
 
+  /* 인트로 웹툰 두 컷 — 양도사가 복을 건네고 냥도사가 현실을 짚는다 */
   var COPY = {
-    f: {
-      l1: '“호오… 또 돈 때문에 밤잠 설치는 영혼이 왔군.”',
-      s1: '“벌어도 벌어도 통장이 비는 이유, 네 사주에 다 적혀 있는데.”',
-      l2: '“누구랑 결혼해야 집을 사고, 언제 도장 찍어야 돈이 붙는지—”',
-      s2: '“각오됐으면 생일만 내놔. 싹 다 까발려 줄게.”'
+    panel1: {
+      line: '“돈복 받으러 왔구나. 복주머니는 준비됐단다.”',
+      sub: '“벌어도 벌어도 통장이 비는 이유, 네 사주에 다 적혀 있어.”'
     },
-    m: {
-      l1: '“또 왔네. 돈 때문에 잠 못 드는 얼굴이야.”',
-      s1: '“통장이 비는 이유, 부채가 아니라 여덟 글자에 적혀 있어.”',
-      l2: '“결혼하면 돈이 붙을지, 동업하면 새는지 — 내가 사주로 봐줄게.”',
-      s2: '“생일만 내놔. 겁먹지 말고.”'
+    panel2: {
+      line: '“근데 각오는 됐어? 누구랑 결혼해야 돈이 붙는지도 보여.”',
+      sub: '“생일만 내놔. 양도사가 복을 주고, 내가 현실을 봐줄게.”'
     }
   };
 
@@ -43,55 +39,62 @@
   }
 
   /* 얼굴 아바타는 얼굴만 잘라 둔 face-*.jpg(200×200)를 쓴다 — 작은 원 안에서도 눈이 보이게 */
-  function setFace(img, t) {
-    if (!img) return;
+  function setFace(img, ch) {
+    if (!img || !ch) return;
     var pic = img.parentNode;
     if (pic && pic.tagName === 'PICTURE') {
       var src = pic.querySelector('source');
-      if (src) src.srcset = t.portraitWebp;
+      if (src) src.srcset = ch.faceWebp;
     }
-    img.src = t.faceJpg || t.portraitJpg;
+    img.src = ch.faceJpg;
   }
 
-  /* ---------- 웹툰 컷 두 장 ---------- */
-  function applyWebtoon(t) {
-    var c = COPY[t.key] || COPY.f;
-    [[1, t.panel1, c.l1, c.s1, t.alt1], [2, t.panel2, c.l2, c.s2, t.alt2]].forEach(function (row) {
-      var n = row[0], panel = row[1];
+  /* ---------- 웹툰 컷 두 장 (양도사 → 냥도사) ---------- */
+  function applyWebtoon() {
+    if (!Cuts()) return;
+    var rows = [
+      [1, Cuts().characterOf('yang'), COPY.panel1],
+      [2, Cuts().characterOf('nyang'), COPY.panel2]
+    ];
+    rows.forEach(function (row) {
+      var n = row[0], ch = row[1], copy = row[2];
       var src = $('wtSrc' + n), img = $('wtImg' + n);
-      if (src && panel) src.srcset = panel.webp;
-      if (img && panel) {
-        img.src = panel.jpg;
-        img.alt = row[4] || img.alt;
-        img.style.objectPosition = panel.pos;
+      if (src) src.srcset = ch.panel.webp;
+      if (img) {
+        img.src = ch.panel.jpg;
+        img.alt = ch.alt;
+        img.style.objectPosition = ch.panel.pos;
       }
-      setText('wtLine' + n, row[2]);
-      setText('wtSub' + n, row[3]);
+      setText('wtLine' + n, copy.line);
+      setText('wtSub' + n, copy.sub);
     });
   }
 
-  /* ---------- 얼굴·이름 (티저, 말풍선 공통) ---------- */
-  function applyFaces(t) {
-    if (doc) {
-      Array.prototype.forEach.call(doc.querySelectorAll('[data-teller-face]'), function (img) { setFace(img, t); });
-      Array.prototype.forEach.call(doc.querySelectorAll('[data-teller-name]'), function (n) {
-        n.textContent = '월령 사주가 · ' + t.short;
-      });
-    }
+  /* ---------- 얼굴·이름 (말풍선마다 담당 캐릭터) ---------- */
+  function applyFaces() {
+    if (!doc || !Cuts()) return;
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-teller-face]'), function (img) {
+      var bubble = img.closest ? img.closest('[data-who]') : null;
+      var who = bubble ? bubble.getAttribute('data-who') : 'yang';
+      setFace(img, Cuts().characterOf(who));
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-teller-name]'), function (n) {
+      var bubble = n.closest ? n.closest('[data-who]') : null;
+      var who = bubble ? bubble.getAttribute('data-who') : 'yang';
+      n.textContent = Cuts().characterOf(who).name;
+    });
     var face = $('teaserFace'), faceImg = $('teaserFaceImg');
-    if (faceImg) faceImg.src = t.faceJpg || t.portraitJpg;
+    if (faceImg) faceImg.src = Cuts().characterOf('yang').faceJpg;
     if (face) face.hidden = false;
-    setText('teaserK', (Cuts() ? Cuts().teaserFaceLine(t.key) : '命式 · 해독 중'));
+    setText('teaserK', Cuts().teaserFaceLine());
   }
 
   function apply(gender) {
     current = gender === 'm' ? 'm' : 'f';
-    var t = Cuts() ? Cuts().tellerOf(current) : null;
-    if (!t) return current;
     if (doc) {
-      applyWebtoon(t);
-      applyFaces(t);
-      if (doc.documentElement) doc.documentElement.setAttribute('data-teller', t.key);
+      applyWebtoon();
+      applyFaces();
+      if (doc.documentElement) doc.documentElement.setAttribute('data-teller', 'duo');
     }
     return current;
   }
@@ -99,29 +102,27 @@
   /* ---------- 본문 컷 말풍선 ---------- */
   function fillSolo(rep) {
     if (!Cuts() || !rep) return;
-    var t = Cuts().tellerOf(current);
-    applyFaces(t);
-    setHTML('cutLeakLine', Cuts().leakLine(rep, current));
-    setHTML('cutContractLine', Cuts().contractLine(rep, current));
-    setHTML('cutEstateLine', Cuts().estateLine(rep, current));
+    applyFaces();
+    setHTML('cutLeakLine', Cuts().leakLine(rep));
+    setHTML('cutContractLine', Cuts().contractLine(rep));
+    setHTML('cutEstateLine', Cuts().estateLine(rep));
     /* 5개 파트 요약 컷신 — 컷과 말풍선만 읽어도 그 장의 결론이 잡히게 */
-    setHTML('cutStrengthLine', Cuts().strengthLine(rep, current));
-    setHTML('cutStructureLine', Cuts().structureLine(rep, current));
-    setHTML('cutPillarsLine', Cuts().pillarsLine(rep, current));
-    setHTML('cutClashLine', Cuts().clashLine(rep, current));
-    setHTML('cutDaeunLine', Cuts().daeunLine(rep, current));
+    setHTML('cutStrengthLine', Cuts().strengthLine(rep));
+    setHTML('cutStructureLine', Cuts().structureLine(rep));
+    setHTML('cutPillarsLine', Cuts().pillarsLine(rep));
+    setHTML('cutClashLine', Cuts().clashLine(rep));
+    setHTML('cutDaeunLine', Cuts().daeunLine(rep));
   }
 
   function fillGunghap(res) {
     if (!Cuts() || !res) return;
-    applyFaces(Cuts().tellerOf(current));
-    setHTML('cutGunghapLine', Cuts().gunghapLine(res, current));
+    applyFaces();
+    setHTML('cutGunghapLine', Cuts().gunghapLine(res));
   }
 
   function prepareTeaser(gender) {
     if (gender) current = gender === 'm' ? 'm' : 'f';
-    var t = Cuts() ? Cuts().tellerOf(current) : null;
-    if (t) applyFaces(t);
+    applyFaces();
   }
 
   var API = {
@@ -133,7 +134,7 @@
     copy: COPY
   };
 
-  /* 첫 화면은 여성 기준 사주가(남자) — 웹툰 두 컷의 크롭·대사·얼굴을 한 번 맞춰 둔다 */
+  /* 첫 화면부터 듀오 — 웹툰 두 컷의 크롭·대사·얼굴을 한 번 맞춰 둔다 */
   if (doc) {
     try { apply('f'); } catch (e) {}
   }

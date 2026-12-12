@@ -27,18 +27,18 @@
   var BOTTOM = PAGE.h - PAD.b - FOOT;         /* 본문이 내려갈 수 있는 마지막 y */
 
   var C = {
-    bg: [0.027, 0.055, 0.063],
-    bgHi: [0.047, 0.082, 0.086],
-    ink: [0.918, 0.894, 0.851],
-    ink2: [0.82, 0.795, 0.755],
-    body: [0.80, 0.775, 0.735],
-    muted: [0.62, 0.605, 0.575],
-    gold: [0.851, 0.718, 0.357],
-    gold2: [0.965, 0.882, 0.706],
-    card: [0.058, 0.090, 0.098],
-    line: [0.20, 0.24, 0.24],
-    jade: [0.435, 0.749, 0.62],
-    red: [0.898, 0.631, 0.588]
+    bg: [0.984, 0.961, 0.914],
+    bgHi: [0.961, 0.929, 0.863],
+    ink: [0.216, 0.192, 0.165],
+    ink2: [0.361, 0.333, 0.275],
+    body: [0.290, 0.263, 0.216],
+    muted: [0.494, 0.459, 0.396],
+    gold: [0.612, 0.447, 0.094],
+    gold2: [0.851, 0.718, 0.357],
+    card: [1.0, 0.992, 0.969],
+    line: [0.85, 0.80, 0.70],
+    jade: [0.122, 0.478, 0.361],
+    red: [0.753, 0.322, 0.267]
   };
 
   var LIB = {
@@ -1091,13 +1091,21 @@
       book.bottomBanner('money-leak', cutCap('money-leak', 'CUT 02 · 돈 새는 구멍'));
     }
 
-    /* --- 08 4대 영역 --- */
+    /* --- 08 돈복 70 · 운세 30 --- */
     var domains = (rep.domains && rep.domains.list) || [];
     if (domains.length) {
-      book.startSection('08', '4대 재물 영역');
-      book.h2('08', '2027년 4대 재물 영역');
-      book.lead('현금흐름·투자 · 사업·수익모델 · 계약·문서·리스크 · 부동산·자산 증식 — 네 갈래로 2027 정미년을 풉니다.');
+      book.startSection('08', '돈복 70 · 운세 30');
+      book.h2('08', '2027년 돈복 70 · 운세 30');
+      book.lead('양도사가 돈복 70(현금흐름·사업·계약·부동산·배우자 인연·건강이 돈이다)을, 냥도사가 일반 운세 30(연애·건강·직장·학업)을 풉니다.');
+      var lastGroup = null;
       domains.forEach(function (d2, di) {
+        if (d2.group && d2.group !== lastGroup) {
+          lastGroup = d2.group;
+          book.ensure(10);
+          book.text(d2.group === 'life' ? '냥도사의 일반 운세 30' : '양도사의 돈복 70',
+            PAD.l, book.y, 10, 'bold', C.gold);
+          book.y += 7.5;
+        }
         var bodyLines = book.wrap(d2.head, 9.4, 'reg', CW - 8);
         var headH = 8.0 + bodyLines.length * 9.4 * PT * 1.55 + 2;
         book.ensure(Math.min(headH, 70));
@@ -1106,6 +1114,10 @@
         book.text(d2.title, PAD.l + 7.5, y0 - 0.4, 11, 'bold', C.ink);
         book.y = y0 + 7.0;
         book.para(d2.head, { x: PAD.l + 7.5, w: CW - 7.5, size: 9.4, lh: 1.55, color: C.ink2, gap: 1.6 });
+        if (d2.line) {
+          book.para((d2.who === 'nyang' ? '냥도사' : '양도사') + ' — “' + d2.line + '”',
+            { x: PAD.l + 7.5, w: CW - 7.5, size: 9.2, lh: 1.55, color: C.gold, gap: 1.6 });
+        }
         book.kv((d2.bullets || []).map(function (b) { return { k: b.k, v: b.v }; }),
           { labelW: 24, x: PAD.l + 7.5, size: 9.2, lh: 1.55, rowPad: 2 });
         book.y += 1.2;

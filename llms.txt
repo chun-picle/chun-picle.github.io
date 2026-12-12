@@ -17,6 +17,7 @@
 ## 핵심 URL
 
 - 서비스(1인 재물 사주·2인 돈 궁합): https://wolryeong-saju.vercel.app/
+- 日本語版（月霊四柱・四柱推命）: https://wolryeong-saju.vercel.app/ja/
 - 가이드 허브: https://wolryeong-saju.vercel.app/guide/
 - 창업·사업운·계약 사주 보는 법: https://wolryeong-saju.vercel.app/guide/changup-saup-saju.html
 - 오행별 부동산 방위·배산임수·전국 지역: https://wolryeong-saju.vercel.app/guide/budongsan-bangwi-oheng.html

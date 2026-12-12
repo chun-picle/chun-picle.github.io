@@ -47,9 +47,9 @@
     if (Cuts()) return Cuts().tellerOf(g);
     return {
       key: g,
-      portraitJpg: g === 'm' ? 'assets/img/intro-f.jpg?v=20261130i' : 'assets/img/intro-1.jpg?v=20261130i',
-      faceJpg: g === 'm' ? 'assets/img/face-f.jpg?v=20261130i' : 'assets/img/face-m.jpg?v=20261130i',
-      name: g === 'm' ? '여자 사주가' : '남자 사주가'
+      portraitJpg: 'assets/img/cut-clash.jpg?v=20261212i',
+      faceJpg: 'assets/img/face-m.jpg?v=20261212i',
+      name: '양도사 · 냥도사'
     };
   }
 
@@ -443,25 +443,35 @@
   /* ---------- 08. 4대 재물 영역 ---------- */
   function domains(core, rep) {
     var list = (rep.domains && rep.domains.list) || [];
+    var lastGroup = null;
     var cards = list.map(function (d) {
       var bullets = d.bullets.slice(0, 2).map(function (b) {
         return '<div class="pd-li"><span class="pd-k">' + esc(b.k) + '</span>' +
           '<span class="pd-v">' + esc(b.v) + '</span></div>';
       }).join('');
-      return '<div class="pd-card">' +
+      var groupLabel = '';
+      if (d.group && d.group !== lastGroup) {
+        lastGroup = d.group;
+        groupLabel = '<p class="pd-group-label">' +
+          (d.group === 'life' ? '냥도사의 일반 운세 30' : '양도사의 돈복 70') + '</p>';
+      }
+      var line = d.line
+        ? '<p class="pd-card-line">' + (d.who === 'nyang' ? '냥도사' : '양도사') + ' — “' + esc(d.line) + '”</p>'
+        : '';
+      return groupLabel + '<div class="pd-card">' +
         '<p class="pd-card-head"><span class="pd-mark-sm">' + esc(d.mark) + '</span>' + esc(d.title) + '</p>' +
-        '<p class="pd-card-lead">' + esc(d.head) + '</p>' +
+        '<p class="pd-card-lead">' + esc(d.head) + '</p>' + line +
         bullets + '</div>';
     }).join('');
     var body =
-      '<h2 class="pd-h2"><b>08</b>2027년 4대 재물 영역</h2>' +
-      '<p class="pd-lead">현금흐름·투자 · 사업·수익모델 · 계약·문서·리스크 · 부동산·자산 증식 — 네 갈래로 2027 정미년을 풉니다.</p>' +
+      '<h2 class="pd-h2"><b>08</b>2027년 돈복 70 · 운세 30</h2>' +
+      '<p class="pd-lead">양도사가 돈복 70(현금흐름·사업·계약·부동산·배우자 인연·건강이 돈이다)을, 냥도사가 일반 운세 30(연애·건강·직장·학업)을 풉니다.</p>' +
       '<div class="pd-grid2">' + cards + '</div>' +
       '<blockquote class="pd-pull">부동산은 네게 부족한 ' + esc(rep.yongsin.yongEl) + ' 기운의 방위에서 사라. ' +
       esc(rep.yongsin.rx.dir) + ' 쪽이 네 돈을 덜 흘린다.<cite>월령 · 부동산 방위 기준</cite></blockquote>';
 
     return shell({
-      no: '08', label: '4대 재물 영역',
+      no: '08', label: '돈복 70 · 운세 30',
       rail: rail(core, 'realestate', line('estateLine', rep, core), 'right', '부동산·입지'),
       body: body
     });

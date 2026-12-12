@@ -308,7 +308,22 @@
   /* ---------- 4대 영역 ---------- */
   function renderDomains(rep) {
     if (!$('domainGrid')) return;
+    var lastGroup = null;
     $('domainGrid').innerHTML = rep.domains.list.map(function (dm) {
+      var groupLabel = '';
+      if (dm.group && dm.group !== lastGroup) {
+        lastGroup = dm.group;
+        groupLabel = '<p class="domain-group-label">' +
+          (dm.group === 'life' ? '냥도사의 일반 운세 30' : '양도사의 돈복 70') + '</p>';
+      }
+      var who = dm.who === 'nyang'
+        ? { name: '냥도사', face: 'assets/img/face-f.jpg?v=20261212i' }
+        : { name: '양도사', face: 'assets/img/face-m.jpg?v=20261212i' };
+      var bubble = dm.line
+        ? '<div class="dm-bubble"><span class="tb-face"><img src="' + who.face + '" alt="" width="30" height="30"></span>' +
+          '<div class="dm-bubble-text"><p class="dm-bubble-name">' + who.name + '</p>' +
+          '<p class="dm-bubble-line">' + dm.line + '</p></div></div>'
+        : '';
       var bullets = dm.bullets.map(function (b) {
         return '<div class="dm-row"><span class="dm-k">' + b.k + '</span><span class="dm-v">' + b.v + '</span></div>';
       }).join('');
@@ -335,9 +350,9 @@
             return '<div class="season-row"><b>' + s.q + '</b><span>' + s.v + '</span></div>';
           }).join('') + '</div>';
       }
-      return '<div class="card plain domain-card">' +
+      return groupLabel + '<div class="card plain domain-card">' +
         '<div class="dm-head"><span class="dm-mark">' + dm.mark + '</span>' +
-        '<div><p class="dm-title">' + dm.title + '</p><p class="dm-lead">' + dm.head + '</p></div></div>' +
+        '<div><p class="dm-title">' + dm.title + '</p><p class="dm-lead">' + dm.head + '</p></div></div>' + bubble +
         '<p class="body-text">' + dm.body + '</p>' +
         '<div class="divider"></div>' + bullets + feng + extra + '</div>';
     }).join('');
@@ -899,7 +914,7 @@
     }
     var F = window.WolryeongFunnel;
     if (!F || !F.showTeaser) { go(); return; }
-    /* 티저에 사주가 얼굴을 먼저 세팅 (여성 사용자 → 남자 사주가, 남성 → 여자 사주가) */
+    /* 티저에 양도사 얼굴을 먼저 세팅 (듀오 — 성별 무관) */
     if (window.WolryeongTeller) window.WolryeongTeller.prepareTeaser(state.gender);
     var preview = null;
     try { preview = F.preview(data, state.gender); } catch (e) { preview = null; }

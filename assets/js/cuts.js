@@ -1,100 +1,110 @@
 /* ============================================================
- * 월령 · 사주가(四柱家) 컷 문구 (cuts.js)
+ * 월령 · 양도사·냥도사 컷 문구 (cuts.js)
  *
  *  - 리포트 본문 중간에 끼어드는 일러스트 컷과 말풍선 문구를 만든다.
- *  - 성별에 따라 사주가가 갈린다: 여성 사용자 → 남자 사주가(intro-1·2),
- *    남성 사용자 → 여자 사주가(intro-f).
+ *  - 캐릭터는 둘: 양도사(돈복 70 담당, 다정한 도사 반말)와
+ *    냥도사(일반 운세 30 + 현실 체크 담당, 짧고 도도한 반말).
+ *    성별과 무관하게 둘 다 항상 등장한다.
  *  - 문구는 전부 리포트 계산값(돈 새는 구멍·계약 구간·용신 방위·궁합 약한 축)을
  *    그대로 넣어 만든다. DOM을 만지지 않는 순수 함수 모듈이라 테스트한다.
  * ============================================================ */
 (function (root) {
   'use strict';
 
-  /* user: 사용자 성별('f' | 'm') → 그 사람을 보는 사주가 */
-  var TELLER = {
-    f: {
-      key: 'f',
-      name: '남자 사주가',
-      short: '남',
-      portraitWebp: 'assets/img/intro-1.webp?v=20261130i',
-      portraitJpg: 'assets/img/intro-1.jpg?v=20261130i',
-      faceWebp: 'assets/img/face-m.webp?v=20261130i',
-      faceJpg: 'assets/img/face-m.jpg?v=20261130i',
-      panel1: { webp: 'assets/img/intro-1.webp?v=20261130i', jpg: 'assets/img/intro-1.jpg?v=20261130i', pos: 'center 16%' },
-      panel2: { webp: 'assets/img/intro-2.webp?v=20261130i', jpg: 'assets/img/intro-2.jpg?v=20261130i', pos: 'center 32%' },
-      alt1: '검은 예복을 입은 남자 사주가가 붉은 인연의 실과 엽전을 쥐고 사주를 읽는 컷',
-      alt2: '어두운 방에서 금빛 사주 판을 내려다보는 남자 사주가의 컷'
+  var IMG_V = '?v=20261212i';
+
+  var CHARACTERS = {
+    yang: {
+      key: 'yang',
+      name: '양도사',
+      short: '양',
+      portraitWebp: 'assets/img/intro-1.webp' + IMG_V,
+      portraitJpg: 'assets/img/intro-1.jpg' + IMG_V,
+      faceWebp: 'assets/img/face-m.webp' + IMG_V,
+      faceJpg: 'assets/img/face-m.jpg' + IMG_V,
+      panel: { webp: 'assets/img/intro-1.webp' + IMG_V, jpg: 'assets/img/intro-1.jpg' + IMG_V, pos: 'center 16%' },
+      alt: '검은 갓에 색동 소매 저고리와 옥색 두루마기를 입고 금빛 복주머니를 건네는 양도사의 컷'
     },
-    m: {
-      key: 'm',
-      name: '여자 사주가',
-      short: '여',
-      portraitWebp: 'assets/img/intro-f.webp?v=20261130i',
-      portraitJpg: 'assets/img/intro-f.jpg?v=20261130i',
-      faceWebp: 'assets/img/face-f.webp?v=20261130i',
-      faceJpg: 'assets/img/face-f.jpg?v=20261130i',
-      panel1: { webp: 'assets/img/intro-f.webp?v=20261130i', jpg: 'assets/img/intro-f.jpg?v=20261130i', pos: 'center 16%' },
-      panel2: { webp: 'assets/img/intro-f.webp?v=20261130i', jpg: 'assets/img/intro-f.jpg?v=20261130i', pos: 'center 74%' },
-      alt1: '붉은 실과 황금 부채를 든 여자 사주가가 사주 명반 앞에서 시선을 내리는 컷',
-      alt2: '황금 부채를 펼친 여자 사주가와 붉은 초 — 돈의 흐름을 읽는 컷'
+    nyang: {
+      key: 'nyang',
+      name: '냥도사',
+      short: '냥',
+      portraitWebp: 'assets/img/intro-f.webp' + IMG_V,
+      portraitJpg: 'assets/img/intro-f.jpg' + IMG_V,
+      faceWebp: 'assets/img/face-f.webp' + IMG_V,
+      faceJpg: 'assets/img/face-f.jpg' + IMG_V,
+      panel: { webp: 'assets/img/intro-f.webp' + IMG_V, jpg: 'assets/img/intro-f.jpg' + IMG_V, pos: 'center 16%' },
+      alt: '댕기 머리에 옥색 저고리와 남색 배자를 입고 팔짱 낀 냥도사의 컷'
     }
   };
 
-  function pick(gender) { return TELLER[gender === 'm' ? 'm' : 'f']; }
+  function characterOf(who) { return CHARACTERS[who] || CHARACTERS.yang; }
 
-  /* ---------- 본문 파트 컷신 5장 ----------
-   *  각 파트(힘의 균형·성격의 뼈대·인생 네 구간·부딪히고 붙는 자리·10년의 흐름)에
-   *  들어가는 장면 컷. 화면(index.html)·PDF(printdoc.js)가 같은 파일·같은 번호를 쓴다.
+  /* 표지·대표 표기용 듀오 정보 (성별 무관) */
+  function tellerOf() {
+    return {
+      key: 'duo',
+      name: '양도사 · 냥도사',
+      short: '양·냥',
+      portraitWebp: 'assets/img/cut-clash.webp' + IMG_V,
+      portraitJpg: 'assets/img/cut-clash.jpg' + IMG_V,
+      faceWebp: CHARACTERS.yang.faceWebp,
+      faceJpg: CHARACTERS.yang.faceJpg
+    };
+  }
+
+  /* ---------- 본문 파트 컷신 8장 ----------
+   *  화면(index.html)·PDF(printdoc.js)가 같은 파일·같은 번호를 쓴다.
+   *  돈 컷(01~03)은 양도사, 일반 컷(04~06·08)은 냥도사, 07은 둘 다.
    */
-  var IMG_V = '?v=20261130i';
   var CUTS = {
     'money-leak': {
-      no: 'CUT 01', label: '돈 새는 구멍',
+      no: 'CUT 01', label: '돈 새는 구멍', who: 'yang',
       jpg: 'assets/img/cut-money-leak.jpg' + IMG_V, webp: 'assets/img/cut-money-leak.webp' + IMG_V,
       pos: 'center 34%',
-      alt: '검은 예복의 사주가가 황금 저울과 엽전, 붉은 실 사이에서 돈이 새는 자리를 짚는 컷'
+      alt: '한복 차림 양도사가 복주머니 옆구리의 구멍을 꿰매는 장면 — 돈 새는 구멍의 컷'
     },
     contract: {
-      no: 'CUT 02', label: '계약·문서',
+      no: 'CUT 02', label: '계약·문서', who: 'yang',
       jpg: 'assets/img/cut-contract.jpg' + IMG_V, webp: 'assets/img/cut-contract.webp' + IMG_V,
       pos: 'center 34%',
-      alt: '붉은 인장이 찍힌 검은 계약서와 도장 — 2027 계약·문서의 컷'
+      alt: '한복 차림 양도사가 계약서 두루마리에 붉은 도장을 찍는 장면 — 2027 계약·문서의 컷'
     },
     realestate: {
-      no: 'CUT 03', label: '부동산·입지',
+      no: 'CUT 03', label: '부동산·입지', who: 'yang',
       jpg: 'assets/img/cut-realestate.jpg' + IMG_V, webp: 'assets/img/cut-realestate.webp' + IMG_V,
       pos: 'center 34%',
-      alt: '달빛 아래 산과 강, 도시, 황금 나침반이 겹친 부동산 입지 컷'
+      alt: '한복 차림 양도사가 기와집 모형 옆에서 금빛 열쇠를 든 장면 — 부동산·입지의 컷'
     },
     strength: {
-      no: 'CUT 04', label: '힘의 균형',
+      no: 'CUT 04', label: '힘의 균형', who: 'nyang',
       jpg: 'assets/img/cut-strength.jpg' + IMG_V, webp: 'assets/img/cut-strength.webp' + IMG_V,
       pos: 'center 30%',
-      alt: '수정 구슬에 깃든 금빛 기운을 손바닥에 올려 든 사주가 — 신강·신약과 용신의 컷'
+      alt: '한복 차림 냥도사가 복주머니와 사주책을 저울에 올려 균형을 보는 장면 — 신강·신약과 용신의 컷'
     },
     structure: {
-      no: 'CUT 05', label: '성격의 뼈대',
+      no: 'CUT 05', label: '성격의 뼈대', who: 'nyang',
       jpg: 'assets/img/cut-structure.jpg' + IMG_V, webp: 'assets/img/cut-structure.webp' + IMG_V,
       pos: 'center 26%',
-      alt: '금빛 명반 위에 궁궐 도면을 띄우고 금패를 든 사주가 — 격국과 사주 구조의 컷'
+      alt: '한복 차림 냥도사가 네 기둥 블록을 차곡차곡 쌓는 장면 — 격국과 사주 구조의 컷'
     },
     pillars: {
-      no: 'CUT 06', label: '인생 네 구간',
+      no: 'CUT 06', label: '인생 네 구간', who: 'nyang',
       jpg: 'assets/img/cut-pillars.jpg' + IMG_V, webp: 'assets/img/cut-pillars.webp' + IMG_V,
       pos: 'center 32%',
-      alt: '황금 봉황 기둥 네 개 사이에 선 사주가 — 년주·월주·일주·시주 네 기둥의 컷'
+      alt: '한복 차림 냥도사가 사주 두루마리를 펼쳐 짚어주는 장면 — 년주·월주·일주·시주 네 기둥의 컷'
     },
     clash: {
-      no: 'CUT 07', label: '부딪히고 붙는 자리',
+      no: 'CUT 07', label: '부딪히고 붙는 자리', who: 'nyang',
       jpg: 'assets/img/cut-clash.jpg' + IMG_V, webp: 'assets/img/cut-clash.webp' + IMG_V,
       pos: 'center 30%',
-      alt: '황금 부채와 금빛 실이 사방으로 뻗는 사주가 — 합·충·형·파·해와 신살의 컷'
+      alt: '한복 차림 양도사와 냥도사가 살짝 부딪혀 별이 튀는 장면 — 합·충·형·파·해와 신살의 컷'
     },
     daeun: {
-      no: 'CUT 08', label: '10년의 흐름',
+      no: 'CUT 08', label: '10년의 흐름', who: 'nyang',
       jpg: 'assets/img/cut-daeun.jpg' + IMG_V, webp: 'assets/img/cut-daeun.webp' + IMG_V,
       pos: 'center 30%',
-      alt: '거대한 천체 시계의 바퀴를 돌리는 사주가 — 10년 대운의 컷'
+      alt: '한복 차림 냥도사가 계절이 그려진 둥근 달력 바퀴를 돌리는 장면 — 10년 대운의 컷'
     }
   };
 
@@ -147,72 +157,57 @@
     try { return rep.dayMaster.name + ' · ' + rep.ilju.title; } catch (e) { return '내 사주'; }
   }
 
-  /* ---------- ① 돈 새는 구멍 ---------- */
-  function leakLine(rep, gender) {
+  /* ---------- 양도사 말풍선 (돈복) ---------- */
+
+  /* ① 돈 새는 구멍 */
+  function leakLine(rep) {
     var leak = firstLeak(rep);
     var head = leak ? b(leak) : '네 사주에 찍힌 자리';
-    if (gender === 'm') {
-      return '돈이 새는 데는 두 가지야. ' + head + ', 그리고 그걸 반복하는 습관. ' +
-        '네 사주엔 둘이 같이 찍혀 있어. 지금부터 하나씩 막자, 순서는 내가 알려줄게.';
-    }
-    return '네 사주에서 돈이 새는 자리, ' + head + '. ' +
-      '못 벌어서가 아니야. 막는 순서를 몰라서지. 이건 네가 통제할 수 있는 자리다.';
+    return '복주머니가 새는 자리는 여기란다. ' + head + '. ' +
+      '못 벌어서가 아니야. 막는 순서를 몰라서지. 하나씩 꿰매면 복이 남는 법이야.';
   }
 
-  /* ---------- ② 계약·문서 ---------- */
-  function contractLine(rep, gender) {
+  /* ② 계약·문서 */
+  function contractLine(rep) {
     var best = bestMonth(rep);
     var def = defendMonth(rep);
     var when = best ? b(best + '월') : b('공격 구간');
     var hold = def ? b(def + '월') : b('방어 구간');
-    if (gender === 'm') {
-      return '계약서는 ' + when + '에 펴. 그 전엔 서명란에 손대지 말고 조건만 다시 읽어. ' +
-        hold + '에 도장부터 찍으면 조건은 네가 지고, 돈은 상대가 가져가.';
-    }
-    return '서명은 ' + when + '까지 기다려. ' +
-      hold + '엔 큰 결제도 미뤄. 네 사주는 조급하게 도장 찍을 때마다 손해를 봤어.';
+    return '서명은 ' + when + '까지 기다리렴. ' +
+      hold + '엔 큰 결제도 미뤄. 네 사주는 조급하게 도장 찍을 때마다 복이 샜단다.';
   }
 
-  /* ---------- ③ 부동산·입지 ---------- */
-  function estateLine(rep, gender) {
+  /* ③ 부동산·입지 */
+  function estateLine(rep) {
     var yong = yongEl(rep);
     var dir = yongDir(rep);
     var where = yong ? b(yong + ' 기운') : '네게 부족한 기운';
     var to = dir ? b(dir) : '그 방위';
-    if (gender === 'm') {
-      return '집은 ' + where + ' 쪽이야. ' + to + '으로 앉은 집이 네 돈을 덜 흘려. ' +
-        '반대쪽에서 크게 지르면, 이사하고 몇 달 만에 후회해.';
-    }
-    return '부동산은 ' + where + '. ' + to + ' 동네에서 네가 채워지고, 반대쪽에선 새. ' +
-      '집 볼 때 이 방위부터 확인해.';
+    return '집은 ' + where + ' 쪽이란다. ' + to + '으로 앉은 집이 네 돈을 덜 흘려. ' +
+      '반대쪽에서 크게 지르면 이사하고 몇 달 만에 후회하니, 방위부터 확인하렴.';
   }
 
-  /* ---------- ④ 2인 돈궁합 ---------- */
-  function gunghapLine(res, gender) {
+  /* ④ 2인 돈궁합 */
+  function gunghapLine(res) {
     var weak = '';
     try { weak = res.prescription.weakestName || ''; } catch (e) { weak = ''; }
     var axis = weak ? b(weak) : '가장 약한 축';
-    if (gender === 'm') {
-      return '두 사람 중 ' + axis + '이 제일 약해. 그 축은 반씩 나누지 말고 한 사람이 끝까지 책임져. ' +
-        '둘 다 손대면 서로 미루다가 결국 돈이 먼저 나가.';
-    }
-    return axis + '에서 새. 둘이 같이 결정하면 좋아 보이지만, 그 축만은 담당을 한 명으로 못 박아. ' +
-      '누가 최종 서명자인지 정하는 것부터 시작해.';
+    return '두 사람 복주머니는 ' + axis + '에서 샌단다. 그 축만은 담당을 한 명으로 못 박아. ' +
+      '누가 최종 서명자인지 정하는 것부터 시작하렴.';
   }
 
-  /* ---------- ⑤ PDF 표지 풀쿼트 ---------- */
-  function coverQuote(rep, gender) {
+  /* ⑤ PDF 표지 풀쿼트 */
+  function coverQuote(rep) {
     var ilju = iljuName(rep);
     var leak = firstLeak(rep);
     var tail = leak ? esc(leak) + '부터 막는 것' : '새는 자리부터 막는 것';
-    if (gender === 'm') {
-      return '“' + esc(ilju) + '인 네가 2027년에 돈을 지키는 방법은 하나야 — ' + tail + '.”';
-    }
-    return '“' + esc(ilju) + '. 벌어도 비는 통장은 운이 아니야. 2027년엔 ' + tail + '.”';
+    return '“' + esc(ilju) + '. 벌어도 비는 통장은 운이 아니란다. 2027년엔 ' + tail + '.”';
   }
 
-  /* ---------- ⑥ 힘의 균형 — 신강/신약 · 용신희신기신 ---------- */
-  function strengthLine(rep, gender) {
+  /* ---------- 냥도사 말풍선 (현실 체크) ---------- */
+
+  /* ⑥ 힘의 균형 — 신강/신약 · 용신희신기신 */
+  function strengthLine(rep) {
     var st = rep.strength, ys = rep.yongsin;
     var my = b(st.label + ' ' + st.ratio + '%');
     var yongWord = ys.yongEl + '(' + ys.yongHan + ')' + (ys.huiEl ? '·' + ys.huiEl + '(' + ys.huiHan + ')' : '');
@@ -220,38 +215,30 @@
     var gi = b(ys.giEl + '(' + ys.giHan + ')');
     var dir = (ys.rx && ys.rx.dir) ? ys.rx.dir : '';
     var bent = st.label === '신강'
-      ? (gender === 'm' ? '밀어붙일 힘은 넘치는데, 그 힘이 어디로 새는지가 문제야' : '밀어붙이는 힘은 넘치는데, 새는 방향을 모르면 지출만 커져')
+      ? '밀어붙일 힘은 넘치는데, 그 힘이 어디로 새는지가 문제야'
       : st.label === '신약'
-        ? (gender === 'm' ? '밀어붙일 힘은 있는데 혼자 밀면 중간에 꺾여' : '혼자 밀면 중간에 꺾이는 편이라 다른 힘을 빌려야 결과가 남아')
-        : (gender === 'm' ? '크게 기울지 않아, 어디에 쓰느냐로 판이 갈려' : '크게 기울지 않아, 어디에 쓰느냐로 판이 갈리는 사주야');
-    if (gender === 'm') {
-      return '네 힘은 ' + my + ' — ' + bent + '. ' +
-        '새는 쪽은 ' + gi + ', 채울 쪽은 ' + yong + '. ' + (dir ? b(dir) + ' 사람·자리에서 힘이 차.' : '그 기운 쪽으로 사람과 자리를 옮겨.');
-    }
-    return '힘은 ' + my + ' — ' + bent + '. ' + yong + josa(yongWord, '을', '를') + ' 빌려 쓰고, ' +
-      gi + ' 쪽 약속은 먼저 덜어내. ' + (dir ? '채우는 방향은 ' + b(dir) + '.' : '');
+        ? '밀어붙일 힘은 있는데 혼자 밀면 중간에 꺾여'
+        : '크게 기울지 않아, 어디에 쓰느냐로 판이 갈려';
+    return '네 힘은 ' + my + '. ' + bent + '. ' +
+      '채울 쪽은 ' + yong + ', 덜어낼 쪽은 ' + gi + '. ' +
+      (dir ? '현실은 ' + b(dir) + ' 사람·자리에서 힘이 차는 구조야.' : '그 기운 쪽으로 사람과 자리를 옮겨.');
   }
 
-  /* ---------- ⑦ 성격의 뼈대 — 격국 · 사주 핵심 구조 ---------- */
-  function structureLine(rep, gender) {
+  /* ⑦ 성격의 뼈대 — 격국 · 사주 핵심 구조 */
+  function structureLine(rep) {
     var wg = rep.wonguk || {};
     var gk = wg.gyeok || {};
     var pat = (wg.patterns && wg.patterns[0]) || null;
     var name = b(gk.name || '내 격');
     var patName = pat ? b(pat.name) : '';
     var patHead = pat && pat.head ? esc(pat.head) : '';
-    if (gender === 'm') {
-      return '네 뼈대는 ' + name + (gk.ss ? ' — 월지 기운이 ' + b(gk.ss) : '') + '. ' +
-        (pat ? '구조는 ' + patName + ' · ' + patHead + '. ' : '') +
-        '이 구조대로 움직이면 돈이 붙고, 반대로 가면 같은 자리에서 계속 새.';
-    }
-    return '타고난 격은 ' + name + (gk.ss ? ', 월지 중심 기운은 ' + b(gk.ss) : '') + '. ' +
-      (pat ? '핵심 구조는 ' + patName + ' · ' + patHead + '. ' : '') +
-      '이 결을 거스르는 선택만 유독 손해로 돌아와. 결정 전에 이 한 줄부터 떠올려.';
+    return '네 뼈대는 ' + name + (gk.ss ? ', 월지 기운이 ' + b(gk.ss) : '') + '. ' +
+      (pat ? '구조는 ' + patName + ' · ' + patHead + '. ' : '') +
+      '이 구조대로 움직이면 돈이 붙고, 반대로 가면 같은 자리에서 계속 새. 결정 전에 떠올려.';
   }
 
-  /* ---------- ⑧ 인생 네 구간 — 년주·월주·일주·시주 ---------- */
-  function pillarsLine(rep, gender) {
+  /* ⑧ 인생 네 구간 — 년주·월주·일주·시주 */
+  function pillarsLine(rep) {
     var wg = rep.wonguk || {};
     var rows = wg.rows || [];
     var age = (rep.daeun && rep.daeun.age) || 0;
@@ -273,7 +260,7 @@
       nowKey2 = AREA[nowRow.key] + '(' + nowRow.label + ')';
     }
     var now = nowRow
-      ? '지금은 ' + b(nowKey2) + ' 자리 — ' + b(nowName) + (nowDesc ? ', ' + nowDesc : '')
+      ? '지금은 ' + b(nowKey2) + ' 자리, ' + b(nowName) + (nowDesc ? ' — ' + nowDesc : '')
       : '지금 서 있는 자리부터 봐';
     var gmLine = gm.length
       ? b(gm.join('·')) + josa(gm[gm.length - 1], '은', '는') + ' 공망이라 거기서 얻으려 하면 비어.'
@@ -283,15 +270,11 @@
       nowRow.key === 'month' ? '이 구간에 벌어야 다음 자리로 넘어가.' :
       nowRow.key === 'day' ? '돈도 관계도 여기서 판이 짜여.' :
       '여기서 남긴 것이 평판으로 남아.';
-    if (gender === 'm') {
-      return flow + '. ' + now + '. ' + nowAdvice + (gmLine ? ' ' + gmLine : '');
-    }
-    return flow + '. ' + now + '. ' + (gmLine ? gmLine + ' ' : '') +
-      '네 사주는 이 칸들이 순서대로 열리니, 지금 칸에서 할 일만 정확히 하면 돼.';
+    return flow + '. ' + now + '. ' + nowAdvice + (gmLine ? ' ' + gmLine : '');
   }
 
-  /* ---------- ⑨ 부딪히고 붙는 자리 — 합충형파해 · 신살 ---------- */
-  function clashLine(rep, gender) {
+  /* ⑨ 부딪히고 붙는 자리 — 합충형파해 · 신살 */
+  function clashLine(rep) {
     var wg = rep.wonguk || {};
     var rel = wg.relations || [];
     var sinsal = wg.sinsal || [];
@@ -321,18 +304,14 @@
     });
     var noble = good.length ? '귀인은 ' + b(good.slice(0, 2).join('·')) : '귀인은 원국에 없어 사람으로 채워야 해';
     var care = warn.length ? ', 조심할 별은 ' + b(warn.slice(0, 2).join('·')) : '';
-    var adviceF = hit ? '부딪히는 자리는 감정이 아니라 절차로 풀어.' : '붙는 자리를 일부러 만들어 써.';
-    if (gender === 'm') {
-      var adviceM = hit
-        ? (warn.length ? '그 별이 걸린 달엔 서류와 말을 두 번 봐.' : '부딪히는 자리에선 서류부터 꺼내.')
-        : (stick ? '붙는 자리를 먼저 써먹어.' : '담백한 원국이니 만든 판에서 승부해.');
-      return head + '. ' + where + '. ' + noble + care + '. ' + adviceM;
-    }
-    return head + '. ' + where + '. ' + noble + care + '. ' + adviceF;
+    var advice = hit
+      ? (warn.length ? '그 별이 걸린 달엔 서류와 말을 두 번 봐.' : '부딪히는 자리에선 감정 말고 서류부터 꺼내.')
+      : (stick ? '붙는 자리를 먼저 써먹어.' : '담백한 원국이니 만든 판에서 승부해.');
+    return head + '. ' + where + '. ' + noble + care + '. ' + advice;
   }
 
-  /* ---------- ⑩ 10년의 흐름 — 현재 대운과 다음 대운 ---------- */
-  function daeunLine(rep, gender) {
+  /* ⑩ 10년의 흐름 — 현재 대운과 다음 대운 */
+  function daeunLine(rep) {
     var d = rep.daeun;
     var cur = d.current || {};
     var list = d.list || [];
@@ -340,37 +319,32 @@
     var span = (cur.startAge != null ? cur.startAge + '–' + cur.endAge + '세' : '');
     var toneWord = cur.tone === 'good' ? '힘이 실리는' : cur.tone === 'bad' ? '지켜야 하는' : '담백한';
     var ssWord = (cur.ganSS || '') + (cur.jiSS && cur.jiSS !== cur.ganSS ? '·' + cur.jiSS : '');
-    var curLine = b(cur.label || '지금') + ' 대운' + (span ? ', ' + span : '') + ' — ' +
+    var curLine = b(cur.label || '지금') + ' 대운' + (span ? ', ' + span : '') + '. ' +
       b(ssWord) + josa(ssWord, '이', '가') + ' 깔린 ' + toneWord + ' 10년';
     var nextLine = next
       ? '다음은 ' + b(next.label) + '(' + next.startAge + '–' + next.endAge + '세), ' + b(next.ganSS + '·' + next.jiSS) + ' 대운'
       : '이 대운이 마지막 구간';
     if (d.upcoming) {
-      return '아직 첫 대운이 열리기 전 — ' + b(list[0] ? list[0].label : '첫 대운') + '부터 10년이 바뀌어. ' +
-        (gender === 'm' ? '지금은 준비 구간이야. 그 10년에 뭘 들고 들어갈지가 전부.' : '대운이 열리기 전에 몸값과 기반을 올려 두면 그 10년이 통째로 달라져.');
+      return '아직 첫 대운이 열리기 전. ' + b(list[0] ? list[0].label : '첫 대운') + '부터 10년이 바뀌어. ' +
+        '지금은 준비 구간이야. 그 10년에 뭘 들고 들어갈지가 전부.';
     }
-    var advF = cur.tone === 'bad' ? '확장보다 유지야. 이 10년에 벌린 것은 다음에 회수된다고 봐.'
-      : cur.tone === 'good' ? '지금 벌어서 다음 구간에 지켜.'
-      : '지금 남긴 것이 다음 대운의 그릇이 돼.';
-    if (gender === 'm') {
-      var advM = cur.tone === 'bad' ? '지금은 지킬 때 — 새는 것부터 막아.'
-        : cur.tone === 'good' ? '지금 벌어서 다음에 넘겨.'
-        : '지금 남긴 게 다음 판이 돼.';
-      return curLine + '. ' + nextLine + ' — ' + advM;
-    }
-    return curLine + '. ' + nextLine + ' — ' + advF;
+    var adv = cur.tone === 'bad' ? '지금은 지킬 때. 새는 것부터 막아.'
+      : cur.tone === 'good' ? '지금 벌어서 다음에 넘겨.'
+      : '지금 남긴 게 다음 판이 돼.';
+    return curLine + '. ' + nextLine + '. ' + adv;
   }
 
-  /* ---------- 티저에 띄울 사주가 한마디 ---------- */
-  function teaserFaceLine(gender) {
-    return gender === 'm' ? '여자 사주가 · 해독 중' : '남자 사주가 · 해독 중';
+  /* ---------- 티저에 띄울 한마디 ---------- */
+  function teaserFaceLine() {
+    return '양도사 · 냥도사 · 해독 중';
   }
 
   var API = {
-    TELLER: TELLER,
+    CHARACTERS: CHARACTERS,
     CUTS: CUTS,
     cutOf: cut,
-    tellerOf: pick,
+    characterOf: characterOf,
+    tellerOf: tellerOf,
     leakLine: leakLine,
     contractLine: contractLine,
     estateLine: estateLine,

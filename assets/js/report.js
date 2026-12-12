@@ -472,6 +472,252 @@
     };
   }
 
+  /* ---------- 돈복 확장 + 일반 운세 30% ----------
+   * 양도사(돈복 70): 배우자·인연 돈복, 건강이 돈이다
+   * 냥도사(일반 30): 연애·결혼운, 건강운, 직장·명예·인간관계운, 학업·자격·이동운
+   * 전부 실제 계산값(배우자궁 십성·배우자성 개수와 자리·오행 과부족·세운 십성·신살·달)으로 갈린다. */
+  function buildExtraSections(core, st, ys, months, ySS, yJiSS, defend) {
+    var g = st.groups, counts = core.counts;
+    var gender = (core.input && core.input.gender) === 'm' ? 'm' : 'f';
+    var ssMap = sipsungMap(core).map;
+    var sinsalNames = S.scanSinsal(core).map(function (s) { return s.name; });
+    function hasSinsal(name) { return sinsalNames.indexOf(name) >= 0; }
+
+    var spouseStars = gender === 'm' ? ['정재', '편재'] : ['정관', '편관'];
+    var spouseKind = gender === 'm' ? '재성' : '관성';
+    var spouseWho = gender === 'm' ? '아내' : '남편';
+    var spouseCount = spouseStars.reduce(function (a, s) { return a + (ssMap[s] || 0); }, 0);
+    var dayJiSS = core.pillarName.day.sipsungJi;
+    var dayJiH = core.pillarName.day.jiH;
+    var yRel = S.relation(core.dayJi, 7);
+    var spouseMonths = months.filter(function (m) {
+      return spouseStars.indexOf(m.ganSS) >= 0 || spouseStars.indexOf(m.jiSS) >= 0;
+    });
+    var spouseMonthText = spouseMonths.length ? monthNames(spouseMonths, 4) : '뚜렷한 달이 없음';
+
+    /* 배우자성이 앉은 자리 */
+    var spouseSpots = [];
+    [['year', '년주'], ['month', '월주'], ['day', '일주'], ['hour', '시주']].forEach(function (pair) {
+      var pl = core.pillarName[pair[0]];
+      if (!pl) return;
+      if (spouseStars.indexOf(pl.sipsungGan) >= 0) spouseSpots.push(pair[1] + ' 겉글자(' + pl.sipsungGan + ')');
+      if (spouseStars.indexOf(pl.sipsungJi) >= 0) spouseSpots.push(pair[1] + ' 아래글자(' + pl.sipsungJi + ')');
+    });
+    var dayHidden = S.janganSipsung(core.dayGan, core.dayJi);
+    var hiddenSpouse = dayHidden.filter(function (h) { return spouseStars.indexOf(h.ss) >= 0; })[0];
+
+    /* ---- ⑤ 배우자·인연 돈복 (양도사) ---- */
+    var spouseHead = spouseCount === 0
+      ? '배우자성(' + spouseKind + ')이 겉으로 없는 구조 — 인연은 운이 들어올 때 돈과 함께 온다'
+      : '배우자궁 ' + dayJiH + '에 ' + dayJiSS + ' · 배우자성 ' + spouseCount + '개 — 인연이 돈의 통로가 되는 자리';
+    var spouseBody = '내 자리(일지) ' + dayJiH + '는 배우자가 앉는 궁으로, 그 기운은 ' + dayJiSS + '입니다. ' +
+      C.SPOUSE_PALACE[dayJiSS] + ' ' +
+      (spouseCount === 0
+        ? '여덟 글자에 ' + spouseWho + '의 기운(' + spouseKind + ')이 겉으로 드러나 있지 않아, 인연은 평소보다 운이 들어오는 해와 달에 몰립니다. 그때 만난 사람과의 돈 약속은 특히 서면으로 남기세요.'
+        : spouseWho + '의 기운(' + spouseKind + ')이 ' + spouseCount + '개, ' + spouseSpots.join(' · ') + '에 앉아 있습니다. ' +
+          (spouseSpots.some(function (s) { return s.indexOf('일주') >= 0; })
+            ? '배우자궁 안에 직접 들어와 있어 결혼·동거가 생활과 자산의 형태를 실제로 바꿉니다.'
+            : '배우자궁 밖에 있어, 인연은 일과 사회생활을 통해 들어오는 쪽이 자연스럽습니다.')) +
+      (hiddenSpouse
+        ? ' 배우자궁 속에도 ' + hiddenSpouse.ss + '이 숨어 있어, 겉으로 보이는 관계보다 안쪽의 실제 동력이 인연을 움직입니다.'
+        : '') +
+      ' 2027 정미년은 겉기운 ' + ySS + '·바탕기운 ' + yJiSS + '의 해로, ' +
+      (spouseStars.indexOf(ySS) >= 0 || spouseStars.indexOf(yJiSS) >= 0
+        ? spouseWho + '의 기운이 직접 들어오는 해입니다. 인연의 결정이 곧 돈의 결정이 되니, 결혼·동거·공동명의는 조건을 숫자로 확인한 뒤 정하세요.'
+        : '배우자성이 직접 들어오지는 않지만, 내 자리와 ' + (yRel.length ? yRel.join('·') + '으로 얽혀' : '직접 부딪히지 않아') +
+          ' 관계의 형태가 ' + (yRel.indexOf('충') >= 0 ? '실제로 바뀌기 쉬운 해입니다. 이사·동거·별거 같은 결정은 방어 구간을 피해 잡으세요.' : '크게 흔들리지 않는 해입니다.')) ;
+    var spouse = {
+      key: 'spouse', title: '배우자·인연 돈복', mark: '緣', who: 'yang', group: 'money',
+      head: spouseHead,
+      body: spouseBody,
+      line: '돈복은 혼자 버는 것만이 아니란다. 잘 만나면 배우자 자리가 곧 돈 문이 돼.',
+      bullets: [
+        { k: '배우자궁', v: '일지 ' + dayJiH + ' · ' + dayJiSS + ' — ' + C.SPOUSE_PALACE[dayJiSS].split('. ')[0] + '.' },
+        { k: '인연이 돈 되는 방식', v: spouseCount === 0
+          ? '운이 들어오는 해·달에 인연과 돈이 함께 움직입니다. 그때의 공동 지출·명의 결정은 서면으로 남기세요.'
+          : spouseWho + '의 기운이 ' + spouseSpots.join(' · ') + '에 있어, 그 자리에서 만난 인연이 자산으로 이어지기 쉽습니다.' },
+        { k: '2027 인연·재물 타이밍', v: spouseMonths.length
+          ? spouseMonthText + '에 ' + spouseWho + '의 기운이 들어옵니다. 관계의 큰 결정과 공동 돈 약속은 이 달에 조건을 확인하고 정하세요.'
+          : '2027년에는 배우자성이 들어오는 달이 뚜렷하지 않습니다. 관계의 큰 결정은 공격 구간에, 공동 지출은 방어 구간을 피해 잡으세요.' },
+        { k: '함께 지킬 규칙', v: '공동 통장과 개인 통장을 나누고, 명의·대출·보증은 관계가 좋을 때일수록 문서로 남기세요. 돈복은 그 규칙 위에서 오래갑니다.' }
+      ]
+    };
+
+    /* ---- ⑥ 건강이 돈이다 (양도사) ---- */
+    var weakEls = ELS.filter(function (e) { return counts[e] === 0; });
+    var strongEls = ELS.filter(function (e) { return counts[e] >= 3; });
+    var weakestEl = weakEls[0] || ELS.slice().sort(function (a, b) { return counts[a] - counts[b]; })[0];
+    var overEl = strongEls[0] || null;
+    var defendText = defend.length ? monthNames(defend, 4) : '큰 방어 달이 없음';
+    var healthMoneyHead = weakEls.length
+      ? weakEls.join('·') + ' 기운이 비어 ' + C.HEALTH_EL[weakestEl].organ.split('·')[0] + ' 쪽이 약한 구조 — 아프면 돈이 먼저 샌다'
+      : '오행이 고르게 섞인 구조 — 몸을 지키면 돈이 새지 않는다';
+    var healthMoneyBody = '돈복은 버는 힘만이 아니라, 아파서 잃지 않는 힘까지입니다. ' +
+      (weakEls.length
+        ? '여덟 글자에 ' + weakEls.join('·') + ' 기운이 없어, 전통 해석으로는 ' + C.HEALTH_EL[weakestEl].organ + ' 쪽이 약한 자리로 봅니다. ' + C.HEALTH_EL[weakestEl].weak + ' '
+        : '다섯 기운이 크게 비지 않아 몸의 바탕은 무난한 편입니다. 가장 얇은 ' + weakestEl + ' 기운(' + counts[weakestEl] + '개) 쪽인 ' + C.HEALTH_EL[weakestEl].organ + '을 먼저 챙기세요. ') +
+      (overEl
+        ? '반대로 ' + overEl + ' 기운이 ' + counts[overEl] + '개로 넘쳐, ' + C.HEALTH_EL[overEl].over + ' '
+        : '') +
+      '이 구조에서 돈이 새는 방식은 병원비 그 자체보다, 몸이 무너져 일을 멈추는 기간과 그때의 고정비입니다. ' +
+      '2027년 방어 구간인 ' + defendText + '에는 무리한 일정과 큰 결제를 함께 피하고, 건강검진과 보험 점검을 그 전에 마쳐 두세요. ' +
+      '이 해석은 전통 오행-몸 대응에 따른 예방 관점이며, 의학적 진단이 아닙니다. 증상이 있으면 병원 진료가 먼저입니다.';
+    var healthMoney = {
+      key: 'healthmoney', title: '건강이 돈이다', mark: '健', who: 'yang', group: 'money',
+      head: healthMoneyHead,
+      body: healthMoneyBody,
+      line: '몸이 무너지면 복주머니부터 새는 법이란다. 건강도 돈복의 일부야.',
+      bullets: [
+        { k: '약한 자리', v: weakestEl + ' 기운(' + counts[weakestEl] + '개) — ' + C.HEALTH_EL[weakestEl].organ + '. ' + C.HEALTH_EL[weakestEl].weak },
+        { k: '돈으로 새는 패턴', v: '의료비보다 일 중단 기간의 고정비가 큽니다. 비상금은 최소 3개월 고정비만큼 따로 묶어 두세요.' },
+        { k: '방어할 달', v: defend.length
+          ? defendText + ' — 무리한 일정·큰 결제를 피하고, 검진과 보험 점검은 그 전에 마치세요.'
+          : '2027년에 큰 방어 달은 없습니다. 그래도 분기마다 한 번은 몸과 장부를 함께 점검하세요.' },
+        { k: '몸 처방', v: C.HEALTH_EL[weakestEl].routine + '. (전통 해석에 따른 예방 관점이며 의학적 진단이 아닙니다.)' }
+      ]
+    };
+
+    /* ---- ⑦ 연애·결혼운 2027 (냥도사) ---- */
+    var dohwa = hasSinsal('도화살'), hongyeom = hasSinsal('홍염살');
+    var loveMonths = months.filter(function (m) {
+      return spouseStars.indexOf(m.ganSS) >= 0 || spouseStars.indexOf(m.jiSS) >= 0 || m.rel.indexOf('합') >= 0;
+    });
+    var loveHead = spouseCount === 0
+      ? '인연의 기운이 겉으로 얇은 구조 — 2027년은 기다림보다 자리 만들기가 먼저'
+      : '배우자궁 ' + dayJiSS + ' · 인연의 기운 ' + spouseCount + '개 — 관계의 결이 분명한 구조';
+    var loveBody = C.LIFE_TEXT.loveYear[ySS] + ' ' +
+      '배우자 자리(일지 ' + dayJiH + ')의 기운은 ' + dayJiSS + '이라, ' + C.SPOUSE_PALACE[dayJiSS].split('. ')[0] + '. ' +
+      (dohwa || hongyeom
+        ? (dohwa ? '도화살' : '홍염살') + '이 있어 사람의 시선을 끄는 힘이 있습니다. 매력을 일과 작품에 쓰면 인연이 따라오고, 감정에만 쓰면 구설이 따릅니다. '
+        : '도화의 별은 없어, 요란한 만남보다 일과 일상에서 천천히 스며드는 인연이 맞습니다. ') +
+      '2027년 미(未) 글자는 내 자리와 ' + (yRel.length ? yRel.join('·') + '으로 얽혀, 관계의 형태가 실제로 움직이기 쉬운 해입니다.' : '직접 부딪히지 않아, 관계의 큰 틀은 유지되는 해입니다.');
+    var love = {
+      key: 'love', title: '연애·결혼운 2027', mark: '愛', who: 'nyang', group: 'life',
+      head: loveHead,
+      body: loveBody,
+      line: '연애운은 내가 봐줄게. 근데 현실은, 타이밍보다 상대 보는 눈이야.',
+      bullets: [
+        { k: '인연의 결', v: '배우자궁 ' + dayJiSS + ' — ' + C.SPOUSE_PALACE[dayJiSS].split('. ').slice(0, 2).join('. ') + '.' },
+        { k: '2027 만남 타이밍', v: loveMonths.length
+          ? monthNames(loveMonths, 4) + '에 인연의 기운이 닿습니다. 약속과 모임을 이 달에 몰아 두세요.'
+          : '2027년에 인연이 몰리는 달은 뚜렷하지 않습니다. 일과 취미의 자리를 꾸준히 지키는 쪽이 빠릅니다.' },
+        { k: '관계에서 지킬 것', v: yRel.indexOf('충') >= 0
+          ? '내 자리가 충을 맞는 해라 관계의 형태가 바뀌기 쉽습니다. 감정이 오른 날의 결정은 미루세요.'
+          : '큰 결정은 공격 구간에, 다툼이 오른 날의 약속은 방어 구간을 피해 잡으세요.' }
+      ]
+    };
+
+    /* ---- ⑧ 건강운 2027 (냥도사) ---- */
+    var giEl = ys.giEl;
+    var seasons = ELS.map(function (e) {
+      var s = C.SEASON_EL[e];
+      var v = s.v;
+      if (counts[e] === 0) v += ' 이 사주는 ' + e + ' 기운이 비어 이 계절을 특히 조심하세요.';
+      else if (counts[e] >= 3) v += ' 이 사주는 ' + e + ' 기운이 ' + counts[e] + '개로 넘쳐 이 계절에 과해지기 쉽습니다.';
+      else if (e === giEl) v += ' 줄여야 할 기운(기신)의 계절이라 무리한 일정을 피하세요.';
+      return { q: s.q, v: v };
+    });
+    var healthHead = st.label === '신약'
+      ? '힘의 바탕이 얇은 구조 — 2027년은 회복을 일정에 넣어야 버틴다'
+      : st.label === '신강'
+        ? '힘이 넘치는 구조 — 2027년은 과로와 긴장이 몸으로 쌓이기 쉽다'
+        : '균형 잡힌 구조 — 2027년은 계절 리듬만 지키면 무난하다';
+    var healthBody = '몸의 바탕은 ' + st.label + ' 구조입니다. ' +
+      (weakEls.length
+        ? weakEls.join('·') + ' 기운이 비어 ' + C.HEALTH_EL[weakestEl].organ + ' 쪽을 먼저 챙겨야 하고, '
+        : '다섯 기운이 크게 비지 않아 바탕은 무난하고, ') +
+      (overEl ? overEl + ' 기운이 ' + counts[overEl] + '개로 넘치는 쪽이 과해지기 쉽습니다. ' : '넘치는 기운도 없어 계절 리듬이 핵심입니다. ') +
+      '줄여야 할 기운(기신)은 ' + giEl + josaS(giEl, '이라', '라') + ', ' + C.SEASON_EL[giEl].q.split(' · ')[0] + '에 무리한 일정을 몰지 않는 것이 2027년 건강의 핵심입니다. ' +
+      '전통 해석에 따른 예방 관점이며, 의학적 진단이 아닙니다.';
+    var health = {
+      key: 'health', title: '건강운 2027', mark: '命', who: 'nyang', group: 'life',
+      head: healthHead,
+      body: healthBody,
+      line: '건강운은 솔직하게 말할게. 아프면 돈이고 뭐고 없어.',
+      bullets: [
+        { k: '몸의 바탕', v: st.label + ' · 약한 쪽은 ' + weakestEl + ' 기운(' + C.HEALTH_EL[weakestEl].organ + ')' + (overEl ? ', 넘치는 쪽은 ' + overEl + ' 기운' : '') + '.' },
+        { k: '2027 주의 계절', v: C.SEASON_EL[giEl].q + ' — ' + C.SEASON_EL[giEl].v },
+        { k: '회복 루틴', v: C.HEALTH_EL[weakestEl].routine + '.' }
+      ],
+      seasons: seasons
+    };
+
+    /* ---- ⑨ 직장·명예·인간관계운 (냥도사) ---- */
+    var jeongGwan = ssMap['정관'] || 0, pyeonGwan = ssMap['편관'] || 0;
+    var careerKey = (jeongGwan > 0 && pyeonGwan > 0) ? 'both' : jeongGwan > 0 ? 'jeong' : pyeonGwan > 0 ? 'pyeon' : 'none';
+    var careerMonths = months.filter(function (m) { return m.ganSS === '정관' || m.ganSS === '편관'; });
+    var careerHead = '관성 ' + g.gwan + '개 · 비겁 ' + g.bi + '개 · 인성 ' + g.in + '개 — ' +
+      (careerKey === 'none' ? '자기 방식으로 서는 자리' : careerKey === 'jeong' ? '평판이 곧 자리가 되는 구조' : careerKey === 'pyeon' ? '압박을 실력으로 바꾸는 구조' : '자리와 압박이 함께 오는 구조');
+    var careerBody = C.LIFE_TEXT.careerGwan[careerKey] + ' ' +
+      (g.bi >= 3
+        ? '같은 편(비겁)이 ' + g.bi + '개로 많아 동료·경쟁자가 늘 함께합니다. 협업은 역할과 몫을 먼저 정해야 관계가 오래갑니다. '
+        : g.bi === 0
+          ? '같은 편(비겁)이 얇아 혼자 일하는 쪽이 편하지만, 결정적인 순간에 기댈 동료를 일부러 만들어 두어야 합니다. '
+          : '같은 편(비겁)이 ' + g.bi + '개로 무난해, 동료와의 거리 조절이 관계의 핵심입니다. ') +
+      (hasSinsal('천을귀인')
+        ? '천을귀인이 있어 막힌 자리에서 사람이 길을 엽니다. 도움을 청하는 것을 미루지 마세요. '
+        : '귀인의 별은 원국에 없어, 사람 복은 평소의 신뢰를 쌓아 스스로 만드는 쪽입니다. ') +
+      '2027년은 겉기운 ' + ySS + '의 해로, ' +
+      (ySS === '정관' || ySS === '편관'
+        ? '직책·평가·공식 절차가 직접 움직이는 해입니다. 이름이 걸린 일에 힘을 쓰세요.'
+        : ySS === '상관'
+          ? '표현이 강해져 윗사람과 부딪히기 쉬운 해입니다. 같은 말을 문서로 다듬어 내는 것이 명예를 지킵니다.'
+          : '자리의 큰 틀은 유지되며, 실력과 평판을 쌓는 쪽이 다음 자리를 만듭니다.');
+    var career = {
+      key: 'career', title: '직장·명예·인간관계운', mark: '職', who: 'nyang', group: 'life',
+      head: careerHead,
+      body: careerBody,
+      line: '직장운도 현실로 말할게. 평판은 하루에 안 쌓여.',
+      bullets: [
+        { k: '자리의 결', v: C.LIFE_TEXT.careerGwan[careerKey] },
+        { k: '사람 관계', v: g.bi >= 3
+          ? '동료·경쟁자가 많은 구조라 역할과 몫을 먼저 정하세요. 그게 관계를 지키는 법입니다.'
+          : hasSinsal('천을귀인')
+            ? '천을귀인이 있어 사람으로 길이 열립니다. 도움을 청하고, 받은 도움은 기록해 갚으세요.'
+            : '사람 복은 평소 신뢰로 만드는 구조입니다. 약속을 지키는 기록이 곧 평판입니다.' },
+        { k: '2027 직장 타이밍', v: careerMonths.length
+          ? monthNames(careerMonths, 4) + '에 책임의 기운이 들어옵니다. 평가·계약·직책 논의는 이 달에 맞추세요.'
+          : '2027년에 책임의 기운이 몰리는 달은 없습니다. 실력을 쌓아 다음 해 자리로 연결하세요.' }
+      ]
+    };
+
+    /* ---- ⑩ 학업·자격·이동운 (냥도사) ---- */
+    var jeongIn = ssMap['정인'] || 0, pyeonIn = ssMap['편인'] || 0;
+    var studyKey = g.in >= 3 ? 'many' : (jeongIn > 0 && pyeonIn > 0) ? 'both' : jeongIn > 0 ? 'jeong' : pyeonIn > 0 ? 'pyeon' : 'none';
+    var studyMonths = months.filter(function (m) { return m.ganSS === '정인' || m.ganSS === '편인'; });
+    var yeokma = hasSinsal('역마살');
+    var studyHead = '인성 ' + g.in + '개 · 식상 ' + g.sik + '개' + (yeokma ? ' · 역마살' : '') + ' — ' +
+      (studyKey === 'none' ? '몸으로 익히는 쪽이 빠른 구조' : studyKey === 'many' ? '배움은 넘치고 실행이 과제인 구조' : '배움이 몸값이 되는 구조');
+    var studyBody = C.LIFE_TEXT.studyIn[studyKey] + ' ' +
+      (hasSinsal('문창귀인') || hasSinsal('학당귀인')
+        ? '글과 배움의 귀인이 있어 시험·문서·콘텐츠에서 성과가 나기 쉬운 자리입니다. '
+        : '') +
+      (yeokma
+        ? '역마살이 있어 한곳에 머물기보다 움직일 때 기회가 열립니다. 출장·이사·이직의 움직임이 2027년에도 실제 사건으로 나타나기 쉬우니, 이동 계획은 방어 구간을 피해 잡으세요.'
+        : '역마의 별은 없어, 잦은 이동보다 한자리를 깊게 파는 쪽이 성과로 이어집니다. 이동이 필요하면 공격 구간에 맞추세요.') +
+      ' 2027년은 겉기운 ' + ySS + '의 해로, ' +
+      (ySS === '정인' || ySS === '편인'
+        ? '배움과 자격이 직접 힘을 받는 해입니다. 시험·교육·자격 취득을 이 해에 몰아 두세요.'
+        : '배움보다 배운 것을 쓰는 해입니다. 새 자격을 늘리기보다 가진 자격을 자리와 돈으로 바꾸세요.');
+    var study = {
+      key: 'study', title: '학업·자격·이동운', mark: '學', who: 'nyang', group: 'life',
+      head: studyHead,
+      body: studyBody,
+      line: '공부운은 이래. 자격은 따는 것보다 쓰는 게 어려워.',
+      bullets: [
+        { k: '배우는 결', v: C.LIFE_TEXT.studyIn[studyKey] },
+        { k: '자격 타이밍', v: studyMonths.length
+          ? monthNames(studyMonths, 4) + '에 배움의 기운이 들어옵니다. 시험·교육·자격 일정은 이 달에 맞추세요.'
+          : '2027년에 배움의 기운이 몰리는 달은 없습니다. 단기 집중 과정으로 필요한 것만 따세요.' },
+        { k: '이동운', v: yeokma
+          ? '역마살이 있어 움직일 때 기회가 열립니다. 이사·이직·출장은 방어 구간을 피해 잡으세요.'
+          : '한자리를 깊게 파는 쪽이 맞습니다. 이동이 필요하면 공격 구간에 맞추세요.' }
+      ]
+    };
+
+    return [spouse, healthMoney, love, health, career, study];
+  }
+
   function buildDomains(core, st, ys, months, daeun, ySS, yJiSS) {
     var g = st.groups, el = st.el, counts = core.counts;
     var DT = C.DOMAIN_TEXT;
@@ -532,7 +778,8 @@
         : '들어오는 흐름을 받아내기 좋은 편입니다.');
 
     var cashflow = {
-      key: 'cashflow', title: '현금흐름 · 투자', mark: '錢',
+      key: 'cashflow', title: '현금흐름 · 투자', mark: '錢', who: 'yang', group: 'money',
+      line: '돈이 들어오는 문부터 보여줄게. 복주머니는 채우는 것만큼 지키는 게 중요하단다.',
       head: cashHead,
       body: cashBody,
       bullets: [
@@ -577,7 +824,8 @@
     }
 
     var business = {
-      key: 'business', title: '사업 · 수익모델', mark: '業',
+      key: 'business', title: '사업 · 수익모델', mark: '業', who: 'yang', group: 'money',
+      line: '네 사주에 맞는 벌이 방식이 따로 있어. 남의 방식 따라 하면 복이 새는 법이야.',
       head: C.MONEY_NAMES.model[modelKey] + ' — ' + bizSub,
       body: bizBody,
       bullets: [
@@ -604,7 +852,8 @@
       : '계약은 ' + attackText + '에 서명하고, ' + defendText + '에는 기존 계약을 점검하는 쪽이 안전합니다.';
 
     var contract = {
-      key: 'contract', title: '계약 · 문서 · 리스크', mark: '契',
+      key: 'contract', title: '계약 · 문서 · 리스크', mark: '契', who: 'yang', group: 'money',
+      line: '도장 찍는 날도 복이 갈린단다. 서명 전에 이 자리부터 봐.',
       head: contractHead,
       body: contractBody,
       bullets: [
@@ -638,7 +887,8 @@
       assetYear;
 
     var assets = {
-      key: 'assets', title: '부동산 · 자산 증식', mark: '宅',
+      key: 'assets', title: '부동산 · 자산 증식', mark: '宅', who: 'yang', group: 'money',
+      line: '집과 자산은 방위부터란다. 네 기운이 채워지는 쪽에 앉아야 돈이 덜 새.',
       head: assetHead,
       body: assetBody,
       bullets: [
@@ -649,9 +899,15 @@
       fengshui: buildFengshui(core, ys)
     };
 
+    var extra = buildExtraSections(core, st, ys, months, ySS, yJiSS, defend);
+    var byKey = {};
+    extra.forEach(function (d) { byKey[d.key] = d; });
+
     return {
-      list: [cashflow, business, contract, assets],
+      list: [cashflow, business, contract, assets].concat(extra),
       cashflow: cashflow, business: business, contract: contract, assets: assets,
+      spouse: byKey.spouse, healthmoney: byKey.healthmoney,
+      love: byKey.love, health: byKey.health, career: byKey.career, study: byKey.study,
       wealth: cashflow
     };
   }

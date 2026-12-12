@@ -52,38 +52,24 @@
   }
 
   /* 티저 3줄 — 사용자의 실제 연도·일주·부족한 오행을 그대로 넣는다.
-     사주가가 성별에 따라 갈린다: 여성 사용자 → 남자 사주가(기본 문구),
-     남성 사용자 → 여자 사주가(다른 목소리·같은 도발). */
+     양도사·냥도사 듀오가 한 줄씩 번갈아 말한다 (성별 무관). */
   function teaserLines(o) {
     o = o || {};
     var year = o.year ? String(o.year) : '';
     var ilju = o.ilju ? String(o.ilju) : '내 사주';
 
-    if (o.gender === 'm') {
-      var f1 = (year ? year + '년생 ' : '') + ilju + '이구나.';
-      var f2 = '사주를 펴 보니 ';
-      if (o.least) {
-        f2 += o.least + '(' + (o.leastHan || '') + ') 기운이 ' + (o.leastCount || 0) + '개뿐. ';
-      }
-      f2 += '돈이 어디서 새는지 손끝에 잡히는데…';
-      var f3 = o.timeUnknown
-        ? '시각은 모른다니, 그만큼만 봐줄게.'
-        : '잠깐만 가만히 있어 봐. 금방 끝나.';
-      return [f1, f2, f3];
-    }
+    var first = '양도사: ' + (year ? year + '년생 ' : '') + ilju + '구나. 돈복 보러 왔지?';
 
-    var first = (year ? year + '년생… ' : '') + ilju + '군.';
-
-    var second = '네 차트 보니 ';
+    var second = '냥도사: ';
     if (o.least) {
       second += o.least + '(' + (o.leastHan || '') + ') 기운이 ' +
         (o.leastCount || 0) + '개뿐이야. ';
     }
-    second += '돈이 어째서 거기서 새는지, 딱 하나 보이는데… ㅋ';
+    second += '돈이 어디서 새는지 딱 보이는데…';
 
     var third = o.timeUnknown
-      ? '시각은 모른다니까, 그만큼만 봐줄게.'
-      : '각오됐으면 잠깐만 기다려.';
+      ? '냥도사: 시각은 모른다니, 그만큼만 봐줄게.'
+      : '양도사: 잠깐만 기다려. 복주머니 여는 중이란다.';
 
     return [first, second, third];
   }
