@@ -44,6 +44,15 @@
     return name + (SS_SHORT[name] ? '(' + SS_SHORT[name] + ')' : '');
   }
 
+  /* 신강/중화/신약 분기 키 — STRENGTH_SS 조회용 */
+  function strengthKey(st) {
+    return st.label === '신강' ? 'strong' : st.label === '신약' ? 'weak' : 'mid';
+  }
+  function strengthSS(st, ss) {
+    var bank = C.STRENGTH_SS && C.STRENGTH_SS[ss];
+    return bank ? (bank[strengthKey(st)] || '') : '';
+  }
+
   function firstSentence(s) {
     var i = s.indexOf('. ');
     return i > 0 ? s.slice(0, i + 1) : s;
@@ -284,6 +293,7 @@
     var dJi = core.dayJi;
     var out = [];
     var usedTitles = {};
+    var usedStrength = {}, rxCount = {};
     var REL_ORDER = ['충', '형', '해', '파', '합'];
 
     function push(mon, range) {
@@ -330,6 +340,21 @@
       var actMoney = C.MONTH_ACT.money[ss];
       if (fav === 'gi') actMoney += ' 이 달은 기신이 걸려 있으니 새 결제·새 투자는 만들지 마세요.';
 
+      /* 생활 장면 + 날짜 처방 — 달력의 달과 절입일을 실제로 붙인다 */
+      var monthNo = out.length + 1;
+      var scene = (C.MONTH_SCENE || [])[monthNo - 1] || '';
+      var startDay = String(range || '').split('~')[0];
+      var rxKind = gradeOf(score) >= 4 ? 'attack' : gradeOf(score) <= 2 ? 'defend' : 'mid';
+      var rxBank = (C.MONTH_RX || {})[rxKind] || [];
+      rxCount[rxKind] = (rxCount[rxKind] || 0) + 1;
+      var rx = rxBank.length
+        ? rxBank[(rxCount[rxKind] + monthNo) % rxBank.length].replace('{start}', startDay)
+        : '';
+      var strengthSentence = strengthSS(st, ss);
+      if (usedStrength[ss]) strengthSentence = strengthSS(st, ssJi);
+      usedStrength[ss] = true;
+      if (rx) actMoney += ' ' + rx;
+
       var actRelation = C.MONTH_ACT.rel[ssJi];
       if (rel.length) actRelation += ' ' + (C.RELATION_NOTE[rel[0]] || '');
 
@@ -347,7 +372,8 @@
         score: score,
         range: range,
         title: title,
-        body: [C.MONTH_GAN[ss], C.MONTH_JI[ssJi], relSentence, favSentence].join(' '),
+        body: [C.MONTH_GAN[ss], C.MONTH_JI[ssJi], relSentence, favSentence,
+          strengthSentence, scene].filter(Boolean).join(' '),
         actMoney: actMoney,
         actRelation: actRelation
       });
@@ -506,6 +532,18 @@
     var dayHidden = S.janganSipsung(core.dayGan, core.dayJi);
     var hiddenSpouse = dayHidden.filter(function (h) { return spouseStars.indexOf(h.ss) >= 0; })[0];
 
+    /* 배우자성 상태 — 정/편/양쪽/여럿/없음 */
+    var jeongStar = spouseStars[0], pyeonStar = spouseStars[1];
+    var starStateKey = spouseCount === 0 ? 'none'
+      : spouseCount >= 3 ? 'many'
+        : (ssMap[jeongStar] > 0 && ssMap[pyeonStar] > 0) ? 'both'
+          : ssMap[jeongStar] > 0 ? 'jeong' : 'pyeon';
+    var LD = C.LOVE_DETAIL || {};
+    var starStateText = (LD.starState || {})[starStateKey] || '';
+    var partnerTypeText = (LD.partnerType || {})[dayJiSS] || '';
+    var cautionText = (LD.caution || {})[dayJiSS] || '';
+    var meetingPlaceText = (LD.meetingPlace || {})[dayJiSS] || '';
+
     /* ---- ⑤ 배우자·인연 돈복 (양도사) ---- */
     var spouseHead = spouseCount === 0
       ? '배우자성(' + spouseKind + ')이 겉으로 없는 구조 — 인연은 운이 들어올 때 돈과 함께 온다'
@@ -539,9 +577,12 @@
         { k: '2027 인연·재물 타이밍', v: spouseMonths.length
           ? spouseMonthText + '에 ' + spouseWho + '의 기운이 들어옵니다. 관계의 큰 결정과 공동 돈 약속은 이 달에 조건을 확인하고 정하세요.'
           : '2027년에는 배우자성이 들어오는 달이 뚜렷하지 않습니다. 관계의 큰 결정은 공격 구간에, 공동 지출은 방어 구간을 피해 잡으세요.' },
-        { k: '함께 지킬 규칙', v: '공동 통장과 개인 통장을 나누고, 명의·대출·보증은 관계가 좋을 때일수록 문서로 남기세요. 돈복은 그 규칙 위에서 오래갑니다.' }
+        { k: '함께 지킬 규칙', v: '공동 통장과 개인 통장을 나누고, 명의·대출·보증은 관계가 좋을 때일수록 문서로 남기세요. 돈복은 그 규칙 위에서 오래갑니다.' },
+        { k: '돈이 되는 상대 유형', v: partnerTypeText },
+        { k: '주의할 패턴', v: cautionText }
       ]
     };
+    if (starStateText) spouse.body += ' ' + starStateText;
 
     /* ---- ⑥ 건강이 돈이다 (양도사) ---- */
     var weakEls = ELS.filter(function (e) { return counts[e] === 0; });
@@ -585,11 +626,13 @@
     var loveHead = spouseCount === 0
       ? '인연의 기운이 겉으로 얇은 구조 — 2027년은 기다림보다 자리 만들기가 먼저'
       : '배우자궁 ' + dayJiSS + ' · 인연의 기운 ' + spouseCount + '개 — 관계의 결이 분명한 구조';
+    var charmKey = (dohwa && hongyeom) ? 'both' : dohwa ? 'dohwa' : hongyeom ? 'hongyeom' : 'none';
+    var charmText = (LD.charm || {})[charmKey] || '';
     var loveBody = C.LIFE_TEXT.loveYear[ySS] + ' ' +
       '배우자 자리(일지 ' + dayJiH + ')의 기운은 ' + dayJiSS + '이라, ' + C.SPOUSE_PALACE[dayJiSS].split('. ')[0] + '. ' +
-      (dohwa || hongyeom
-        ? (dohwa ? '도화살' : '홍염살') + '이 있어 사람의 시선을 끄는 힘이 있습니다. 매력을 일과 작품에 쓰면 인연이 따라오고, 감정에만 쓰면 구설이 따릅니다. '
-        : '도화의 별은 없어, 요란한 만남보다 일과 일상에서 천천히 스며드는 인연이 맞습니다. ') +
+      (starStateText ? starStateText + ' ' : '') +
+      (charmText ? charmText + ' ' : '') +
+      (partnerTypeText ? partnerTypeText + ' ' : '') +
       '2027년 미(未) 글자는 내 자리와 ' + (yRel.length ? yRel.join('·') + '으로 얽혀, 관계의 형태가 실제로 움직이기 쉬운 해입니다.' : '직접 부딪히지 않아, 관계의 큰 틀은 유지되는 해입니다.');
     var love = {
       key: 'love', title: '연애·결혼운 2027', mark: '愛', who: 'nyang', group: 'life',
@@ -603,7 +646,12 @@
           : '2027년에 인연이 몰리는 달은 뚜렷하지 않습니다. 일과 취미의 자리를 꾸준히 지키는 쪽이 빠릅니다.' },
         { k: '관계에서 지킬 것', v: yRel.indexOf('충') >= 0
           ? '내 자리가 충을 맞는 해라 관계의 형태가 바뀌기 쉽습니다. 감정이 오른 날의 결정은 미루세요.'
-          : '큰 결정은 공격 구간에, 다툼이 오른 날의 약속은 방어 구간을 피해 잡으세요.' }
+          : '큰 결정은 공격 구간에, 다툼이 오른 날의 약속은 방어 구간을 피해 잡으세요.' },
+        { k: '맞는 상대 유형', v: partnerTypeText },
+        { k: '만남의 자리', v: meetingPlaceText + (loveMonths.length
+          ? ' 특히 ' + monthNames(loveMonths, 4) + '에 그 자리를 만들어 두세요.'
+          : ' 2027년에는 그 자리를 꾸준히 지키는 쪽이 빠릅니다.') },
+        { k: '주의할 패턴', v: cautionText }
       ]
     };
 
@@ -1371,7 +1419,10 @@
         gan: '정(丁)', ji: '미(未)',
         ganSS: ySS, jiSS: yJiSS, rel: yRel,
         title: yGanTheme.title,
-        body: yGanTheme.b,
+        body: yGanTheme.b + ' ' + strengthSS(st, ySS) +
+          ((ss.map[ySS] || 0) === 0
+            ? ' 원국에는 ' + ySS + ' 기운이 없어, 2027년에 처음 들어오는 기운이라 체감이 또렷합니다.'
+            : ' 원국에도 ' + ySS + ' 기운이 ' + ss.map[ySS] + '개 있어, 익숙한 기운이 한 번 더 실리는 해입니다.'),
         env: C.Y2027_JI[yJiSS],
         oneLine: oneLine
       },

@@ -69,6 +69,14 @@
     return JA.tenGod(name) + (SS_SHORT[name] ? '（' + SS_SHORT[name] + '）' : '');
   }
 
+  function strengthKey(st) {
+    return st.label === '신강' ? 'strong' : st.label === '신약' ? 'weak' : 'mid';
+  }
+  function strengthSS(st, ss) {
+    var bank = C.STRENGTH_SS && C.STRENGTH_SS[ss];
+    return bank ? (bank[strengthKey(st)] || '') : '';
+  }
+
   function firstSentence(s) {
     var i = s.indexOf('. ');
     return i > 0 ? s.slice(0, i + 1) : s;
@@ -312,6 +320,7 @@
     var dJi = core.dayJi;
     var out = [];
     var usedTitles = {};
+    var usedStrength = {}, rxCount = {};
     var REL_ORDER = ['충', '형', '해', '파', '합'];
 
     function push(mon, range) {
@@ -358,6 +367,20 @@
       var actMoney = C.MONTH_ACT.money[ss];
       if (fav === 'gi') actMoney += ' この月は忌神がかかっているので、新しい決済・新しい投資は作らないでください。';
 
+      var monthNo = out.length + 1;
+      var scene = (C.MONTH_SCENE || [])[monthNo - 1] || '';
+      var startDay = String(range || '').split('~')[0];
+      var rxKind = gradeOf(score) >= 4 ? 'attack' : gradeOf(score) <= 2 ? 'defend' : 'mid';
+      var rxBank = (C.MONTH_RX || {})[rxKind] || [];
+      rxCount[rxKind] = (rxCount[rxKind] || 0) + 1;
+      var rx = rxBank.length
+        ? rxBank[(rxCount[rxKind] + monthNo) % rxBank.length].replace('{start}', startDay)
+        : '';
+      var strengthSentence = strengthSS(st, ss);
+      if (usedStrength[ss]) strengthSentence = strengthSS(st, ssJi);
+      usedStrength[ss] = true;
+      if (rx) actMoney += ' ' + rx;
+
       var actRelation = C.MONTH_ACT.rel[ssJi];
       if (rel.length) actRelation += ' ' + (C.RELATION_NOTE[rel[0]] || '');
 
@@ -375,7 +398,8 @@
         score: score,
         range: range,
         title: title,
-        body: [C.MONTH_GAN[ss], C.MONTH_JI[ssJi], relSentence, favSentence].join(' '),
+        body: [C.MONTH_GAN[ss], C.MONTH_JI[ssJi], relSentence, favSentence,
+          strengthSentence, scene].filter(Boolean).join(' '),
         actMoney: actMoney,
         actRelation: actRelation
       });
@@ -534,6 +558,17 @@
     var dayHidden = S.janganSipsung(core.dayGan, core.dayJi);
     var hiddenSpouse = dayHidden.filter(function (h) { return spouseStars.indexOf(h.ss) >= 0; })[0];
 
+    var jeongStar = spouseStars[0], pyeonStar = spouseStars[1];
+    var starStateKey = spouseCount === 0 ? 'none'
+      : spouseCount >= 3 ? 'many'
+        : (ssMap[jeongStar] > 0 && ssMap[pyeonStar] > 0) ? 'both'
+          : ssMap[jeongStar] > 0 ? 'jeong' : 'pyeon';
+    var LD = C.LOVE_DETAIL || {};
+    var starStateText = (LD.starState || {})[starStateKey] || '';
+    var partnerTypeText = (LD.partnerType || {})[dayJiSS] || '';
+    var cautionText = (LD.caution || {})[dayJiSS] || '';
+    var meetingPlaceText = (LD.meetingPlace || {})[dayJiSS] || '';
+
     /* ---- ⑤ 배우자·인연 돈복 (양도사) ---- */
     var spouseHead = spouseCount === 0
       ? '配偶者の星（' + spouseKind + '）が表に出ていない構造 — ご縁は運が入る時にお金と一緒に来る'
@@ -567,9 +602,12 @@
         { k: '2027年 ご縁・財運のタイミング', v: spouseMonths.length
           ? spouseMonthText + 'に' + spouseWho + 'の気が入ってきます。関係の大きな決断と共同のお金の約束は、この月に条件を確認して決めてください。'
           : '2027年は配偶者の星が入る月がはっきりしません。関係の大きな決断は攻撃区間に、共同出費は防御区間を避けて決めてください。' },
-        { k: '一緒に守るルール', v: '共同口座と個人口座を分け、名義・住宅ローン・保証は関係が良い時ほど文書に残してください。お金運はそのルールの上で長持ちします。' }
+        { k: '一緒に守るルール', v: '共同口座と個人口座を分け、名義・住宅ローン・保証は関係が良い時ほど文書に残してください。お金運はそのルールの上で長持ちします。' },
+        { k: 'お金になる相手のタイプ', v: partnerTypeText },
+        { k: '注意パターン', v: cautionText }
       ]
     };
+    if (starStateText) spouse.body += ' ' + starStateText;
 
     /* ---- ⑥ 건강이 돈이다 (양도사) ---- */
     var weakEls = ELS.filter(function (e) { return counts[e] === 0; });
@@ -613,11 +651,13 @@
     var loveHead = spouseCount === 0
       ? 'ご縁の気が表では薄い構造 — 2027年は待つより場所作りが先'
       : '配偶者の宮 ' + JA.tenGod(dayJiSS) + ' ・ ご縁の気' + spouseCount + 'つ — 関係の質がはっきりした構造';
+    var charmKey = (dohwa && hongyeom) ? 'both' : dohwa ? 'dohwa' : hongyeom ? 'hongyeom' : 'none';
+    var charmText = (LD.charm || {})[charmKey] || '';
     var loveBody = C.LIFE_TEXT.loveYear[ySS] + ' ' +
       '配偶者の場所（日支 ' + JA.branch(dayJiH) + '）の気は' + JA.tenGod(dayJiSS) + 'なので、' + sentHead(C.SPOUSE_PALACE[dayJiSS], 1) + ' ' +
-      (dohwa || hongyeom
-        ? JA.sinsal(dohwa ? '도화살' : '홍염살') + 'があり、人の視線を引く力があります。魅力を仕事や作品に使えばご縁がついてきて、感情だけに使うと噂がついてきます。 '
-        : '桃花の星はないため、派手な出会いより仕事と日常の中でゆっくり染み込むご縁が合います。 ') +
+      (starStateText ? starStateText + ' ' : '') +
+      (charmText ? charmText + ' ' : '') +
+      (partnerTypeText ? partnerTypeText + ' ' : '') +
       '2027年の未の文字は自分の場所と' + (yRel.length ? relJoin(yRel) + 'で絡み、関係の形が実際に動きやすい年です。' : '直接ぶつからないため、関係の大きな枠は維持される年です。');
     var love = {
       key: 'love', title: '恋愛・結婚運 2027', mark: '愛', who: 'nyang', group: 'life',
@@ -631,7 +671,12 @@
           : '2027年にご縁が集まる月ははっきりしません。仕事と趣味の場所を着実に守るほうが早いです。' },
         { k: '関係で守ること', v: yRel.indexOf('충') >= 0
           ? '自分の場所が沖を受ける年なので、関係の形が変わりやすいです。感情が高ぶった日の決断は先延ばしにしてください。'
-          : '大きな決断は攻撃区間に、喧嘩が高ぶった日の約束は防御区間を避けて決めてください。' }
+          : '大きな決断は攻撃区間に、喧嘩が高ぶった日の約束は防御区間を避けて決めてください。' },
+        { k: '合う相手のタイプ', v: partnerTypeText },
+        { k: '出会いの場所', v: meetingPlaceText + (loveMonths.length
+          ? ' 特に' + monthNames(loveMonths, 4) + 'にその場所を作っておいてください。'
+          : ' 2027年はその場所を着実に守るほうが早いです。') },
+        { k: '注意パターン', v: cautionText }
       ]
     };
 
@@ -1402,7 +1447,10 @@
         gan: '丁', ji: '未',
         ganSS: ySS, jiSS: yJiSS, rel: yRel,
         title: yGanTheme.title,
-        body: yGanTheme.b,
+        body: yGanTheme.b + ' ' + strengthSS(st, ySS) +
+          ((ss.map[ySS] || 0) === 0
+            ? ' 命式には' + JA.tenGod(ySS) + 'の気がなく、2027年に初めて入ってくる気なので体感がはっきりします。'
+            : ' 命式にも' + JA.tenGod(ySS) + 'の気が' + ss.map[ySS] + 'つあり、慣れた気がもう一度乗る年です。'),
         env: C.Y2027_JI[yJiSS],
         oneLine: oneLine
       },
