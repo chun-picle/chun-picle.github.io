@@ -395,21 +395,21 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
   margin-bottom: 11px; font-size: 12.5px; line-height: 1.2;
 }
 
-/* ---------- 정가 · 할인 표시 ---------- */
-.price-was {
-  color: var(--muted);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
-.price-off {
+/* ---------- 가격 표기 (2026-12-12 정가 취소선·할인율 배지 제거 → 단독 가격) ---------- */
+.price-tag {
   display: inline-block;
-  font-size: 11px; font-weight: 700; letter-spacing: .01em;
-  color: var(--red);
-  background: rgba(192, 82, 68, .09);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+  color: #8A6A22;
+  background: rgba(217, 182, 90, .16);
+  border: 1px solid rgba(217, 182, 90, .42);
   border-radius: 100px;
   padding: 2px 8px;
   white-space: nowrap;
+}
+.price-now {
+  font-family: var(--serif);
+  font-size: 20px; letter-spacing: -.02em;
+  color: inherit;
 }
 
 .wealth-head { font-family: var(--serif); font-size: 17px; line-height: 1.5; margin-bottom: 10px; letter-spacing: -.02em; }
@@ -910,8 +910,7 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .modal-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
 .modal-price strong { font-family: var(--serif); font-size: 24px; letter-spacing: -.02em; }
 .modal-price span { font-size: 12px; color: var(--muted); }
-.modal-price .price-was { font-size: 14px; }
-.modal-price .price-off { font-size: 11.5px; background: rgba(192, 82, 68, .09); color: var(--red); }
+.modal-price .price-tag { font-size: 11px; color: #8A6A22; align-self: center; }
 .pay-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
 .btn[hidden] { display: none !important; }
 /* 결제 버튼 — Gumroad 기본 핑크(#FF90E8) 대신 월령 테마의 샴페인 골드 그라데이션.
@@ -2834,8 +2833,8 @@ input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
 .lock-box .lock-desc { color: #DED5C2; }
 .lock-box .lock-sub { color: #C6BDAA; }
 .lock-box .lock-icon { color: #EBD18C; }
-.lock-box .lock-price .price-was { color: #BDB4A3; }
-.lock-box .lock-price .price-off { color: #F4B2A6; background: rgba(244, 178, 166, .14); }
+.lock-box .lock-price .price-tag { color: #EBD18C; background: rgba(235, 209, 140, .14); border-color: rgba(235, 209, 140, .38); }
+.lock-box .lock-price .price-now { color: #FCF5E6; }
 .toast {
   color: #FCF5E6;
   background: rgba(14, 28, 31, .97);

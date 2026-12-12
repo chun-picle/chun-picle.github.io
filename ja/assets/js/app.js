@@ -59,9 +59,9 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
   }
 
-  /* ---------- 가격 · 할인 표시 ---------- */
-  /* config.js의 priceLabel(판매가)·originalPriceLabel(정가)·discountLabel(할인율)을
-     잠금 영역과 결제 모달에 함께 반영한다. */
+  /* ---------- 가격 표시 ---------- */
+  /* config.js의 priceLabel(단독 판매가)·priceNote(가격 표기 문구)를 잠금 영역과 결제 모달에 반영한다.
+     정가 취소선·할인율 배지는 2026-12-12 제거(景品表示法 이중가격 표기 대응). */
   function setPriceText(id, value, hideWhenEmpty) {
     var el = $(id);
     if (!el) return;
@@ -71,16 +71,14 @@
   function applyPrice() {
     var c = window.CONFIG || {};
     var now = c.priceLabel || '';
-    var was = c.originalPriceLabel || '';
-    var off = c.discountLabel || '';
+    var note = c.priceNote || '';
 
     setPriceText('modalPrice', now);
     setPriceText('unlockBtnPrice', now);
     setPriceText('modalAnchor', c.anchorLabel || '');
-    setPriceText('modalPriceWas', was, true);
-    setPriceText('lockPriceWas', was, true);
-    setPriceText('modalPriceOff', off, true);
-    setPriceText('lockPriceOff', off, true);
+    setPriceText('modalPriceNote', note, true);
+    setPriceText('lockPriceTag', note, true);
+    setPriceText('lockPriceNow', now, true);
 
     var gm = $('gumroadBtnPrice');
     if (gm) gm.textContent = now ? '(' + now + ')' : '';

@@ -690,8 +690,8 @@
   /* ---------- 가격 문구 ---------- */
   (function prices() {
     var c = window.CONFIG || {};
-    if ($('ghLockPriceWas')) $('ghLockPriceWas').textContent = c.originalPriceLabel || '';
-    if ($('ghLockPriceOff')) $('ghLockPriceOff').textContent = c.discountLabel || '';
+    /* 궁합 잠금 박스는 단독 가격만 표시한다(정가·할인율 없음). */
+    if ($('ghLockPrice')) $('ghLockPrice').textContent = c.priceLabel || '';
   })();
 
   /* ---------- 초대 링크(?a=…)로 들어온 경우 ----------

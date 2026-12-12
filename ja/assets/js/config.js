@@ -29,13 +29,10 @@ var CONFIG = {
   gumroadVerifyUrl: 'https://api.gumroad.com/v2/licenses/verify',
   gumroadTimeoutMs: 15000,
 
-  /* 가격 (2026-11-24부터 정가 9,900원 → 50% 할인 4,900원) */
+  /* 가격 (엔화 단독 표기 — 2026-12-12 정가 취소선·할인율 제거, 景品表示法 이중가격 표기 회피) */
   price: 990,
   priceLabel: '¥990',
-  originalPrice: 1980,          // 정가 (취소선으로 함께 표시)
-  originalPriceLabel: '¥1,980',
-  discountPercent: 50,
-  discountLabel: '50%OFF',
+  priceNote: 'リリース記念価格',
   anchorLabel: 'ランチ1回分',
 
   /* ---- 잠금 해제 코드 ---- */
