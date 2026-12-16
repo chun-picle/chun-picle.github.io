@@ -2340,6 +2340,8 @@ html.is-free-open #ghCrossSell { display: none !important; }
 .wt-cut-no {
   font-size: 9.5px; letter-spacing: .24em; font-weight: 700;
   color: var(--gold-2); margin-bottom: 7px;
+  /* 明るい絵の上でも「CUT 02」が読めるように（背景の明度で文字が埋もれていた） */
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .65), 0 0 2px rgba(0, 0, 0, .35);
 }
 .wt-line {
   font-family: var(--serif);
