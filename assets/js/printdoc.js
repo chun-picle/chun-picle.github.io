@@ -89,7 +89,7 @@
       '<figcaption>CUT 00 · 2027, 돈의 흐름을 읽는 사주가</figcaption></figure>' +
       '<blockquote class="pd-cover-quote">' + quote(rep, core) +
       '<cite>' + esc(t.name) + ' · 월령 月令</cite></blockquote>' +
-      '<p class="pd-cover-foot"><span>wolryeong-saju.vercel.app</span>' +
+      '<p class="pd-cover-foot"><span>wolryeong-saju.com</span>' +
       '<span>참고·오락용 콘텐츠</span></p>' +
       '</section>';
   }
@@ -551,7 +551,7 @@
     return '<footer class="pd-foot">' +
       '<p>월령의 리포트는 전통 명리학의 계산 규칙을 프로그램으로 옮긴 참고·오락용 콘텐츠입니다. ' +
       '의료·법률·투자 판단의 근거로 쓸 수 없으며, 어떤 결과도 미래를 보장하지 않습니다.</p>' +
-      '<p class="pd-foot-mark">月令 · PRIVATE WEALTH EDITION · © 2026 월령 · wolryeong-saju.vercel.app</p>' +
+      '<p class="pd-foot-mark">月令 · PRIVATE WEALTH EDITION · © 2026 월령 · wolryeong-saju.com</p>' +
       '</footer>';
   }
 

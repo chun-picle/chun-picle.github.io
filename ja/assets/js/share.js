@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
 
-  var BASE_URL = 'https://wolryeong-saju.vercel.app/ja/';
+  var BASE_URL = 'https://wolryeong-saju.com/ja/';
 
   var JA = root.WolryeongJA || {
     el: function (v) { return v; }, elYomi: function (v) { return v; },

@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
 
-  var BASE_URL = 'https://wolryeong-saju.vercel.app/';
+  var BASE_URL = 'https://wolryeong-saju.com/';
 
   function pad2(n) {
     n = Number(n);

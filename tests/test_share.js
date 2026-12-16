@@ -64,7 +64,7 @@
   var url = S.inviteUrl(A, 'lover');
   ok('초대 링크 ?a= 포함', url.indexOf('?a=19900325-1530-m') >= 0);
   ok('초대 링크 #ghForm', url.indexOf('#ghForm') >= 0);
-  ok('초대 링크 기본 도메인', url.indexOf('https://wolryeong-saju.vercel.app/') === 0);
+  ok('초대 링크 기본 도메인', url.indexOf('https://wolryeong-saju.com/') === 0);
   ok('커플 모드는 m 파라미터 없음', url.indexOf('m=business') < 0);
   ok('동업 초대 링크 m=business', S.inviteUrl(A, 'business').indexOf('&m=business') >= 0);
   ok('커스텀 base 사용', S.inviteUrl(A, 'lover', 'https://example.com/').indexOf('https://example.com/?a=') === 0);

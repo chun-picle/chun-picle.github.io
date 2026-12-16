@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "wolryeong-saju.vercel.app" }],
+      "destination": "https://wolryeong-saju.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "wolryeong.vercel.app" }],
+      "destination": "https://wolryeong-saju.com/:path*",
+      "permanent": true
+    }
+  ]
+}

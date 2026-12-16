@@ -858,7 +858,7 @@
     /* 표지 하단 */
     var fy = PAGE.h - PAD.b - 4;
     this.hair(fy - 2.6, PAD.l, PAGE.w - PAD.r, 0.4);
-    this.text('wolryeong-saju.vercel.app/ja', PAD.l, fy, 7, 'reg', C.muted, 0.9);
+    this.text('wolryeong-saju.com/ja', PAD.l, fy, 7, 'reg', C.muted, 0.9);
     var note = '参考・娯楽用コンテンツ';
     this.text(note, PAGE.w - PAD.r - this.width(note, 7, 'reg'), fy, 7, 'reg', C.muted, 0.9);
   };
@@ -879,7 +879,7 @@
         x: (PAGE.w - PAD.r - 16) * MM, y: (PAD.b + 2.2) * MM, size: 7.6,
         font: self.reg, color: self.rgb(C.gold[0], C.gold[1], C.gold[2]), opacity: 0.85
       });
-      pg.drawText('月霊四柱 · 2027 お金・仕事・契約・不動産の四柱推命 · wolryeong-saju.vercel.app/ja', {
+      pg.drawText('月霊四柱 · 2027 お金・仕事・契約・不動産の四柱推命 · wolryeong-saju.com/ja', {
         x: PAD.l * MM, y: (PAD.b + 2.2) * MM, size: 6.6,
         font: self.reg, color: self.rgb(C.muted[0], C.muted[1], C.muted[2]), opacity: 0.9
       });

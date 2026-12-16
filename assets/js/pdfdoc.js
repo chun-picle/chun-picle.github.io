@@ -813,7 +813,7 @@
     /* 표지 하단 */
     var fy = PAGE.h - PAD.b - 4;
     this.hair(fy - 2.6, PAD.l, PAGE.w - PAD.r, 0.4);
-    this.text('wolryeong-saju.vercel.app', PAD.l, fy, 7, 'reg', C.muted, 0.9);
+    this.text('wolryeong-saju.com', PAD.l, fy, 7, 'reg', C.muted, 0.9);
     var note = '참고·오락용 콘텐츠';
     this.text(note, PAGE.w - PAD.r - this.width(note, 7, 'reg'), fy, 7, 'reg', C.muted, 0.9);
   };
@@ -834,7 +834,7 @@
         x: (PAGE.w - PAD.r - 16) * MM, y: (PAD.b + 2.2) * MM, size: 7.6,
         font: self.reg, color: self.rgb(C.gold[0], C.gold[1], C.gold[2]), opacity: 0.85
       });
-      pg.drawText('월령 · 2027 돈·사업·계약·부동산 사주 · wolryeong-saju.vercel.app', {
+      pg.drawText('월령 · 2027 돈·사업·계약·부동산 사주 · wolryeong-saju.com', {
         x: PAD.l * MM, y: (PAD.b + 2.2) * MM, size: 6.6,
         font: self.reg, color: self.rgb(C.muted[0], C.muted[1], C.muted[2]), opacity: 0.9
       });

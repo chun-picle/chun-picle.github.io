@@ -101,7 +101,7 @@ run_js_suite("v5 다크·성별 티저·잡지 PDF (test_v5.js)",
 
 # 잠금 코드 보안: 데모 코드 흔적 제거 + 사용 횟수 제한 배선
 check_file("config.js 데모 코드 제거", "assets/js/config.js",
-           ["demoCode: ''", "accessCodes: []", "maxCodeUses: 1"], ["TEST2027"])
+           ["demoCode: ''", "accessCodes: []", "maxCodeUses: 3"], ["TEST2027"])
 check_file("app.js 사용 횟수 제한", "assets/js/app.js",
            ["increment_uses_count=true", "maxCodeUses", "최대 사용 횟수"], ["TEST2027"])
 check_file("index.html 데모 코드 안내 제거", "index.html",
@@ -209,7 +209,7 @@ check_file("style.css 카카오톡 버튼 스타일", "assets/css/style.css",
 
 # 무료 오픈 모드 (2026-11-25): config 토글로 잠금/오픈을 갈아 끼운다
 check_file("config.js 무료 오픈 토글", "assets/js/config.js",
-           ["freeOpen: true", "freeOpen: false", "maxCodeUses: 1", "priceLabel: '4,900원'",
+           ["freeOpen: true", "freeOpen: false", "maxCodeUses: 3", "priceLabel: '4,900원'",
             "gumroadVerifyUrl"])
 check_file("app.js 무료 오픈 배선", "assets/js/app.js",
            ["function isFreeOpen()", "state.unlocked = isFreeOpen() || paidUnlocked",
@@ -253,10 +253,10 @@ check_file("style.css v3·인쇄 A4", "assets/css/style.css",
 # v4 (2026-11-30): 2030 여성 타깃 웹툰 인트로 · 스텝 위저드 · 도발 티저 · 음력 입력
 check_file("index.html 웹툰 인트로", "index.html",
            ["class=\"webtoon\"", "wt-panel-1", "wt-panel-2", "intro-1.webp", "intro-1.jpg",
-            "intro-2.webp", "intro-2.jpg",
-            "호오… 또 돈 때문에 밤잠 설치는 영혼이 왔군",
-            "벌어도 벌어도 통장이 비는 이유, 네 사주에 다 적혀 있는데",
-            "누구랑 결혼해야 집을 사고", "각오됐으면 생일만 내놔",
+            "intro-f.webp", "intro-f.jpg",
+            "돈복 받으러 왔구나. 복주머니는 준비됐단다",
+            "벌어도 벌어도 통장이 비는 이유, 네 사주에 다 적혀 있어",
+            "근데 각오는 됐어", "생일만 내놔. 양도사가 복을 주고, 내가 현실을 봐줄게",
             "내 돈사주 까보기", "2인 돈궁합 보기", "스킵하고 바로 입력",
             "wtSoloBtn", "wtGhBtn", "wtSkipBtn"])
 check_file("index.html 스텝 위저드", "index.html",
@@ -295,13 +295,13 @@ for _img in ("intro-1.webp", "intro-1.jpg", "intro-2.webp", "intro-2.jpg",
 
 # GEO/AI 검색 최적화: llms.txt · robots.txt · 구조화 데이터
 check_file("llms.txt AI 검색 요약", "llms.txt",
-           ["# 월령", "https://wolryeong-saju.vercel.app/guide/", "365일", ".ics",
+           ["# 월령", "https://wolryeong-saju.com/guide/", "365일", ".ics",
             "2027 정미년", "자주 묻는 질문", "robots.txt"])
 check_file("robots.txt AI 봇 허용", "robots.txt",
            ["User-agent: Googlebot", "User-agent: Yeti", "User-agent: OAI-SearchBot",
             "User-agent: ChatGPT-User", "User-agent: GPTBot", "User-agent: PerplexityBot",
             "User-agent: ClaudeBot", "User-agent: Google-Extended",
-            "Sitemap: https://wolryeong-saju.vercel.app/sitemap.xml", "llms.txt"])
+            "Sitemap: https://wolryeong-saju.com/sitemap.xml", "llms.txt"])
 check_file("index.html 구조화 데이터", "index.html",
            ['"@type": "WebApplication"', '"@type": "FAQPage"', '"@type": "Organization"',
             '"price": "0"', "priceCurrency", "href=\"guide/\""])
@@ -320,8 +320,8 @@ check_file("guide/index.html 목록", "guide/index.html",
 # sitemap에 가이드 5개 URL이 모두 들어갔는지
 _sm = open(os.path.join(BASE, "sitemap.xml"), encoding="utf-8").read()
 _locs = _sm.count("<loc>")
-if _locs == 68:
-    static_lines.append("PASS | sitemap.xml 68 URL (가이드 5개 포함)")
+if _locs == 70:
+    static_lines.append("PASS | sitemap.xml 70 URL (가이드 5개 + 일본판 /ja/ 2개 포함)")
 else:
     static_lines.append("FAIL | sitemap.xml URL 수: %d" % _locs)
     fail += 1

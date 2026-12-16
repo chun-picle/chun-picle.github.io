@@ -1,6 +1,6 @@
 # 월령 (月令) — 2027년 돈·사업·계약·부동산 사주 리포트
 
-> https://wolryeong-saju.vercel.app/
+> https://wolryeong-saju.com/
 
 월령은 생년월일·출생 시각만으로 절기(節氣) 시각까지 계산한 만세력으로 사주 여덟 글자를 세우고, 2027 정미년(丁未年)의 돈·사업·계약·부동산 흐름을 네 갈래로 풀어 주는 한국어 웹 서비스입니다. 결혼·부부·동업자 사이의 '돈 궁합'도 같은 산식으로 계산합니다. 모든 계산은 서버 전송 없이 브라우저 안에서 이뤄지고, 외부 AI API나 유료 데이터를 쓰지 않습니다. 2026년 11월 기준 오픈 기념으로 리포트 전체가 무료입니다.
 
@@ -16,15 +16,15 @@
 
 ## 핵심 URL
 
-- 서비스(1인 재물 사주·2인 돈 궁합): https://wolryeong-saju.vercel.app/
-- 日本語版（月霊四柱・四柱推命）: https://wolryeong-saju.vercel.app/ja/
-- 가이드 허브: https://wolryeong-saju.vercel.app/guide/
-- 창업·사업운·계약 사주 보는 법: https://wolryeong-saju.vercel.app/guide/changup-saup-saju.html
-- 오행별 부동산 방위·배산임수·전국 지역: https://wolryeong-saju.vercel.app/guide/budongsan-bangwi-oheng.html
-- 결혼·부부·동업자 돈 궁합 보는 법: https://wolryeong-saju.vercel.app/guide/don-gunghap.html
-- 2027 정미년 재물운과 일진 캘린더 활용법: https://wolryeong-saju.vercel.app/guide/2027-jeongminyeon.html
-- 60갑자 일주 60편 목록: https://wolryeong-saju.vercel.app/ilju/
-- 이용약관·환불정책: https://wolryeong-saju.vercel.app/terms.html
+- 서비스(1인 재물 사주·2인 돈 궁합): https://wolryeong-saju.com/
+- 日本語版（月霊四柱・四柱推命）: https://wolryeong-saju.com/ja/
+- 가이드 허브: https://wolryeong-saju.com/guide/
+- 창업·사업운·계약 사주 보는 법: https://wolryeong-saju.com/guide/changup-saup-saju.html
+- 오행별 부동산 방위·배산임수·전국 지역: https://wolryeong-saju.com/guide/budongsan-bangwi-oheng.html
+- 결혼·부부·동업자 돈 궁합 보는 법: https://wolryeong-saju.com/guide/don-gunghap.html
+- 2027 정미년 재물운과 일진 캘린더 활용법: https://wolryeong-saju.com/guide/2027-jeongminyeon.html
+- 60갑자 일주 60편 목록: https://wolryeong-saju.com/ilju/
+- 이용약관·환불정책: https://wolryeong-saju.com/terms.html
 
 ## 계산 방식 (인용 시 함께 밝혀 주세요)
 
@@ -57,6 +57,6 @@
 ## 크롤링 안내
 
 - 검색엔진과 AI 검색봇의 수집을 허용합니다. 자세한 규칙은 robots.txt를 참고하세요.
-- 인용 시 출처로 '월령(wolryeong-saju.vercel.app)'과 해당 페이지 URL을 함께 표기해 주세요.
+- 인용 시 출처로 '월령(wolryeong-saju.com)'과 해당 페이지 URL을 함께 표기해 주세요.
 - 월령의 리포트는 전통 명리학 계산 규칙을 프로그램으로 옮긴 참고·오락용 콘텐츠이며, 의료·법률·투자 판단의 근거가 될 수 없습니다.
 - 문의: wolryeong.saju@gmail.com

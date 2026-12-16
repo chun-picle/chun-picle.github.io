@@ -183,7 +183,7 @@ python3 scripts/build_seo.py --check  # 생성 없이 검증만 (HTML 구조·�
 
 > 📌 도메인 확정 시 `scripts/build_seo.py`의 `BASE_URL` 한 줄만 실제 도메인으로 바꾸고 다시 실행하면
 > 60개 페이지의 canonical·og:url·JSON-LD와 `sitemap.xml`·`robots.txt`가 한 번에 치환됩니다.
-> (현재 기본값: `https://wolryeong-saju.vercel.app` — Vercel 프로덕션 도메인)
+> (현재 기본값: `https://wolryeong-saju.com` — Vercel 프로덕션 도메인)
 
 ---
 
@@ -230,7 +230,7 @@ Vercel 프로젝트 `wolryeong`(`prj_I83sMtmDhXrqdzfbgj29JnMLy1QH`)의 **Web Ana
   - `#inviteCopyBtn` — 내 사주를 담은 돈궁합 초대 링크 복사 / `#inviteXBtn` — X 인텐트
   - `#soloQuotePreview`·`#soloQuoteCopyBtn`·`#soloQuoteXBtn` — "내 돈사주 팩폭 한 줄"(일주 + 2027 키워드)
   - `#shareBtn` — 일반 사이트 링크만 복사(생년월일 안 담김)
-- **초대 링크 형식**: `https://wolryeong-saju.vercel.app/?a=19900325-1530-m#ghForm`
+- **초대 링크 형식**: `https://wolryeong-saju.com/?a=19900325-1530-m#ghForm`
   - `a` = `YYYYMMDD-HHMM-성별(f|m)`, 시각을 모르면 `YYYYMMDD-성별` (예: `19871201-f`)
   - `m=business` 이면 동업·거래처 모드로 열림. 진입 시 A 칸 자동 채움 + `#ghInviteNote` 안내 후 B 입력만 남김.
 - **2인 결과 하단**: `#ghQuotePreview` / `#ghShareBtn`(요약 복사) / `#ghQuoteXBtn`(X). 점수·구간만 나가고 생년월일은 링크에 담기지 않음.

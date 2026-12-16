@@ -64,6 +64,6 @@ Allow: /
 User-agent: meta-externalagent
 Allow: /
 
-Sitemap: https://wolryeong-saju.vercel.app/sitemap.xml
+Sitemap: https://wolryeong-saju.com/sitemap.xml
 
-# AI 검색·인용용 요약: https://wolryeong-saju.vercel.app/llms.txt
+# AI 검색·인용용 요약: https://wolryeong-saju.com/llms.txt

@@ -40,7 +40,7 @@ except ImportError:  # pragma: no cover
 # ─────────────────────────────────────────────────────────────
 
 #: 사이트 기본 도메인 (Vercel 프로덕션 도메인 — 변경 시 이 줄만 교체)
-BASE_URL = "https://wolryeong-saju.vercel.app"
+BASE_URL = "https://wolryeong-saju.com"
 BRAND = "월령"
 BRAND_HAN = "月令"
 SERVICE_YEAR = 2027
@@ -1869,7 +1869,7 @@ def render_llms(ctx):
     L.append("## 크롤링 안내")
     L.append("")
     L.append("- 검색엔진과 AI 검색봇의 수집을 허용합니다. 자세한 규칙은 robots.txt를 참고하세요.")
-    L.append("- 인용 시 출처로 '월령(wolryeong-saju.vercel.app)'과 해당 페이지 URL을 함께 표기해 주세요.")
+    L.append("- 인용 시 출처로 '월령(wolryeong-saju.com)'과 해당 페이지 URL을 함께 표기해 주세요.")
     L.append("- 월령의 리포트는 전통 명리학 계산 규칙을 프로그램으로 옮긴 참고·오락용 콘텐츠이며, 의료·법률·투자 판단의 근거가 될 수 없습니다.")
     L.append(f"- 문의: {CONTACT_EMAIL}")
     L.append("")

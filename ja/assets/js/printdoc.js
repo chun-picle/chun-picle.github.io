@@ -138,7 +138,7 @@
       '<figcaption>CUT 00 · 2027年、お金の流れを読む占い師</figcaption></figure>' +
       '<blockquote class="pd-cover-quote">' + quote(rep, core) +
       '<cite>' + esc(t.name) + ' · 月霊四柱</cite></blockquote>' +
-      '<p class="pd-cover-foot"><span>wolryeong-saju.vercel.app/ja</span>' +
+      '<p class="pd-cover-foot"><span>wolryeong-saju.com/ja</span>' +
       '<span>参考・娯楽用コンテンツ</span></p>' +
       '</section>';
   }
@@ -602,7 +602,7 @@
     return '<footer class="pd-foot">' +
       '<p>月霊四柱のレポートは、伝統的な命理学の計算ルールをプログラムに移した参考・娯楽用コンテンツです。' +
       '医療・法律・投資の判断の根拠にはできず、どんな結果も未来を保証しません。</p>' +
-      '<p class="pd-foot-mark">月霊四柱 · PRIVATE WEALTH EDITION · © 2026 月霊四柱 · wolryeong-saju.vercel.app/ja</p>' +
+      '<p class="pd-foot-mark">月霊四柱 · PRIVATE WEALTH EDITION · © 2026 月霊四柱 · wolryeong-saju.com/ja</p>' +
       '</footer>';
   }
 
