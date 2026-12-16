@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261212j">
+<link rel="stylesheet" href="assets/css/style.css?v=20261216a">
 <link rel="preload" as="image" href="assets/img/intro-1.webp?v=20261212j" type="image/webp" fetchpriority="high">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
@@ -154,7 +154,7 @@ window.wolryeongTrack = function (name, data) {
   <nav class="topbar-nav">
     <a class="topbar-link" href="#birthForm" data-view="solo">私の金運占い</a>
     <a class="topbar-link" href="#ghForm" data-view="gunghap">2人のお金の相性</a>
-    <a class="topbar-link" href="../" onclick="try{localStorage.setItem('wolryeong:lang','ko')}catch(e){}">한국어</a>
+    <!-- 韓国語版（無料）への導線は意図的に置かない — 日本語版から無料版へ抜けられないようにする -->
   </nav>
 </header>
 
@@ -176,8 +176,8 @@ window.wolryeongTrack = function (name, data) {
           </picture>
           <figcaption class="wt-caption">
             <p class="wt-cut-no">CUT 01</p>
-            <p class="wt-line" id="wtLine1">「金運を受け取りに来たんだね。福袋は用意できてるよ。」</p>
-            <p class="wt-sub" id="wtSub1">「稼いでもお金が貯まらない理由、きみの四柱に全部書いてあるよ。」</p>
+            <p class="wt-line" id="wtLine1">「お金の福を受け取りに来たんだね。福袋は用意できているよ。」</p>
+            <p class="wt-sub" id="wtSub1">「稼いでも稼いでも口座が空っぽになる理由、あなたの四柱推命に全部書いてあるよ。」</p>
           </figcaption>
         </figure>
 
@@ -188,8 +188,8 @@ window.wolryeongTrack = function (name, data) {
           </picture>
           <figcaption class="wt-caption">
             <p class="wt-cut-no">CUT 02</p>
-            <p class="wt-line" id="wtLine2">「でも覚悟はいい？誰と結婚したらお金がつくかも見えるよ。」</p>
-            <p class="wt-sub" id="wtSub2">「誕生日だけ出しな。ヤンドサが福を渡して、あたしが現実を見る。」</p>
+            <p class="wt-line" id="wtLine2">「覚悟はできてる？誰と結婚したらお金が集まるかも見える。」</p>
+            <p class="wt-sub" id="wtSub2">「誕生日だけ出しな。ヤンドサが福を渡して、私が現実を見る。」</p>
           </figcaption>
         </figure>
       </div>
@@ -1192,6 +1192,12 @@ window.wolryeongTrack = function (name, data) {
       <a class="btn btn-kakao" id="kakaoBtn" href="#" target="_blank" rel="noopener" hidden>KakaoPayで送金</a>
     </div>
     <p class="modal-note" id="payNote"></p>
+
+    <ul class="pay-guide">
+      <li>決済画面（Gumroad）は英語で表示されることがありますが、<b>Apple&nbsp;Pay・クレジットカード</b>でそのまま安全に決済できます。</li>
+      <li>決済が終わるとすぐ、決済のときに登録したメールアドレスへ<b>ライセンスキー</b>（XXXXXXXX-…）が届きます。</li>
+      <li>届いたキーを下の欄に貼り付けるだけで、<b>10秒で</b>レポート全体・365日カレンダー（.ics）・PDFが開きます。</li>
+    </ul>
 
     <div class="code-box">
       <label class="field-label" for="codeInput">受け取ったライセンスキーを入力</label>

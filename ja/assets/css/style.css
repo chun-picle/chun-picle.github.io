@@ -41,7 +41,10 @@ body {
   line-height: 1.65;
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
-  word-break: keep-all;
+  /* 日本語は文字単位で折り返す — keep-all（韓国語向け）だと文節の切れ目でしか折れず、
+     長い一文がカードや枠の外へはみ出して右端が切れる。 */
+  word-break: normal;
+  overflow-wrap: anywhere;
   overflow-x: hidden;
 }
 
@@ -712,7 +715,7 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .dm-bubble .tb-face { width: 30px; height: 30px; margin-top: 1px; }
 .dm-bubble-text { min-width: 0; }
 .dm-bubble-name { font-size: 10px; letter-spacing: .16em; font-weight: 700; color: #9C7218; margin-bottom: 2px; }
-.dm-bubble-line { font-family: var(--serif); font-size: 13.6px; line-height: 1.6; color: #2F2A20; word-break: keep-all; }
+.dm-bubble-line { font-family: var(--serif); font-size: 13.6px; line-height: 1.6; color: #2F2A20; word-break: normal; }
 .season-row { font-size: 12.5px; color: var(--ink-3); line-height: 1.65; }
 .season-row b { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 600; margin-bottom: 2px; }
 
@@ -737,7 +740,7 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .fs-zone span {
   font-size: 12.4px; color: var(--ink-2);
   line-height: 1.62; letter-spacing: -.01em;
-  word-break: keep-all;
+  word-break: normal;
 }
 
 /* ---------- 분기 로드맵 ---------- */
@@ -792,11 +795,11 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
   border-left: 3px solid var(--accent);
   border-radius: 0 10px 10px 0;
   padding: 12px 14px;
-  word-break: keep-all;
+  word-break: normal;
 }
 .share-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .share-card .btn-kakao {
-  width: 100%; white-space: normal; word-break: keep-all;
+  width: 100%; white-space: normal; word-break: normal;
   border: 1px solid #F2D900;
   box-shadow: 0 8px 18px -12px rgba(25, 25, 25, .45);
 }
@@ -911,7 +914,10 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .modal-price strong { font-family: var(--serif); font-size: 24px; letter-spacing: -.02em; }
 .modal-price span { font-size: 12px; color: var(--muted); }
 .modal-price .price-tag { font-size: 11px; color: #8A6A22; align-self: center; }
-.pay-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+.pay-buttons { display: grid; grid-template-columns: 1fr; gap: 9px; margin-bottom: 10px; }
+/* 決済ボタン — ラベルが長いので折り返しを許可し、価格（¥990）は途中で割らない */
+.pay-buttons .btn-gumroad { flex-wrap: wrap; row-gap: 2px; font-size: 14.2px; letter-spacing: -.02em; }
+.pay-buttons .btn-gumroad #gumroadBtnPrice { white-space: nowrap; }
 .btn[hidden] { display: none !important; }
 /* 결제 버튼 — Gumroad 기본 핑크(#FF90E8) 대신 월령 테마의 샴페인 골드 그라데이션.
    글자 #16130F 대비 약 9:1, 아이보리 카드 위에서도 버튼이 묻히지 않게 안쪽 하이라이트·그림자 유지. */
@@ -928,6 +934,22 @@ input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .btn-gumroad.is-off { opacity: .45; }
 .btn-toss.is-off, .btn-kakao.is-off { opacity: .45; pointer-events: auto; }
 .modal-note { font-size: 11.5px; color: var(--muted); line-height: 1.65; margin-bottom: 20px; }
+
+/* 決済の不安を消す案内 — Gumroad（英語UI）→ キー入力 → 10秒で開く流れ */
+.pay-guide {
+  list-style: none; margin: 0 0 18px; padding: 12px 14px;
+  border: 1px solid rgba(217, 182, 90, .38);
+  border-radius: 12px;
+  background: rgba(217, 182, 90, .08);
+  font-size: 11.8px; line-height: 1.7; color: var(--ink-3);
+}
+.pay-guide li { position: relative; padding-left: 15px; }
+.pay-guide li + li { margin-top: 6px; }
+.pay-guide li::before {
+  content: "✓"; position: absolute; left: 0; top: 0;
+  color: #2E8B72; font-weight: 700;
+}
+.pay-guide b { color: var(--ink); font-weight: 700; }
 .code-box { border-top: 1px solid var(--line); padding-top: 18px; }
 .code-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .code-row input { letter-spacing: .08em; }
@@ -1744,7 +1766,7 @@ html.is-free-open #ghCrossSell { display: none !important; }
   }
   .pd-rail-line {
     margin-top: 1.4mm; font-size: 6.8pt; line-height: 1.62; letter-spacing: -.01em;
-    color: rgba(58, 52, 40, .88); word-break: keep-all;
+    color: rgba(58, 52, 40, .88); word-break: normal;
   }
   .pd-rail-line b { color: #8A6414; font-weight: 600; }
 
@@ -2334,6 +2356,14 @@ html.is-free-open #ghCrossSell { display: none !important; }
   text-shadow: 0 2px 10px rgba(0, 0, 0, .9);
 }
 
+/* 日本語の折り返し — 長い一文がカードの外へはみ出して右端が切れないよう、
+   文字単位で折り返し（句読点の禁則は line-break: strict で守る）。 */
+.wt-line, .wt-sub {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+
 .wt-cta { display: grid; gap: 8px; margin-top: 14px; }
 .wt-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -2805,7 +2835,7 @@ input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus {
 .tb-line {
   font-family: var(--serif);
   font-size: 14.6px; line-height: 1.72; letter-spacing: -.02em;
-  color: #2F2A20; word-break: keep-all;
+  color: #2F2A20; word-break: normal;
 }
 .tb-line b { color: #8A6414; font-weight: 500; }
 .tb-sig {
