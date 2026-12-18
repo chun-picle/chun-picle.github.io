@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261216b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219a">
 <link rel="preload" as="image" href="assets/img/intro-1.webp?v=20261212j" type="image/webp" fetchpriority="high">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
@@ -51,7 +51,7 @@
     "price": "990",
     "priceCurrency": "JPY",
     "availability": "https://schema.org/InStock",
-    "description": "命式・五行・日柱の性格・今月の金運吉日プレビューは無料。365日金運カレンダー（.ics）・深掘りレポート全体・PDF保存・2人のお金の相性全体は¥990（定価¥1,980）"
+    "description": "命式・五行・日柱の性格・今月の金運吉日プレビューは無料。365日金運カレンダー（.ics）・深掘りレポート全体・PDF保存・2人のお金の相性全体は¥990（リリース記念価格）"
    },
    "featureList": [
     "2027年のキャッシュフロー・仕事・契約・不動産の4大金運エリア",
@@ -122,7 +122,7 @@
    "name": "月霊四柱は無料ですか？",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "命式・五行バランス・日柱の性格・2027年の総運と、今月の金運吉日プレビューは無料です。365日金運カレンダー（スマホに登録できる.ics）・深掘りレポート全体・PDF保存・2人のお金の相性全体は¥990（定価¥1,980）で、Gumroadで決済後に届くライセンスキーを入力すると開きます。"
+    "text": "命式・五行バランス・日柱の性格・2027年の総運と、今月の金運吉日プレビューは無料です。365日金運カレンダー（スマホに登録できる.ics）・深掘りレポート全体・PDF保存・2人のお金の相性全体は¥990（リリース記念価格）で、Gumroadで決済後に届くライセンスキーを入力すると開きます。"
    }
     },
     {
@@ -828,9 +828,10 @@ window.wolryeongTrack = function (name, data) {
             2027年のキャッシュフロー・仕事・契約・不動産、12か月のタイミングまで — 全部開きます。
           </p>
           <p class="lock-price">
-            <s class="price-was" id="lockPriceWas">¥1,980</s>
-            <span class="price-off" id="lockPriceOff">50%OFF</span>
+            <span class="price-tag" id="lockPriceTag">リリース記念価格</span>
+            <strong class="price-now" id="lockPriceNow">¥990</strong>
           </p>
+          <p class="lock-benefit">1つのキーで最大3回まで認証OK — カップルや友だちと一緒に読めます</p>
           <button class="btn btn-primary btn-block" id="unlockBtn" type="button">
             <span id="unlockBtnLabel">レポートを開く</span> · <span id="unlockBtnPrice">¥990</span>
           </button>
@@ -1025,9 +1026,10 @@ window.wolryeongTrack = function (name, data) {
           <p class="gate-text gate-text-sm" id="ghGateBottomText"></p>
           <p class="lock-desc" id="ghLockDesc"></p>
           <p class="lock-price">
-            <s class="price-was" id="ghLockPriceWas">¥990</s>
-            <span class="price-off" id="ghLockPriceOff">50%OFF</span>
+            <span class="price-tag">リリース記念価格</span>
+            <strong class="price-now" id="ghLockPrice">¥990</strong>
           </p>
+          <p class="lock-benefit">1つのキーで最大3回まで認証OK — カップルや友だちと一緒に読めます</p>
           <button class="btn btn-primary btn-block" id="ghUnlockBtn" type="button">
             <span id="ghUnlockBtnLabel">レポート全体を見る — ¥990</span>
           </button>
@@ -1129,7 +1131,7 @@ window.wolryeongTrack = function (name, data) {
     </details>
     <details>
       <summary>決済はどうしますか？</summary>
-      <p>命式・五行バランス・日柱の性格・2027年の総運と、今月の金運吉日プレビューは無料です。365日金運カレンダー（.ics）・深掘りレポート全体・PDF保存・2人のお金の相性全体は¥990（定価¥1,980）で、Gumroadで決済後にメールで受け取ったライセンスキーを入れれば、この端末でずっと閲覧できます。キー1つで最大3回まで認証できます。</p>
+      <p>命式・五行バランス・日柱の性格・2027年の総運と、今月の金運吉日プレビューは無料です。365日金運カレンダー（.ics）・深掘りレポート全体・PDF保存・2人のお金の相性全体は¥990（リリース記念価格）で、Gumroadで決済後にメールで受け取ったライセンスキーを入れれば、この端末でずっと閲覧できます。1つのキーで最大3回まで認証でき、カップルや友だちと一緒に読めます。</p>
     </details>
     <details>
       <summary>レポートを投資・契約の判断に使ってもよいですか？</summary>
@@ -1184,7 +1186,8 @@ window.wolryeongTrack = function (name, data) {
       <li>お金が漏れる穴と現実的な補いの戦略（契約・精算・役割分担）</li>
       <li>1〜12月のお金・契約・不動産のタイミングと4区間の資金戦略</li>
     </ul>
-    <p class="modal-price"><strong id="modalPrice">¥990</strong> <s class="price-was" id="modalPriceWas">¥1,980</s> <span class="price-off" id="modalPriceOff">50%OFF</span> <span id="modalAnchor">ランチ1回分</span></p>
+    <p class="modal-price"><span class="price-tag" id="modalPriceNote">リリース記念価格</span> <strong id="modalPrice">¥990</strong> <span id="modalAnchor">ランチ1回分</span></p>
+    <p class="modal-benefit">1つのキーで最大3回まで認証OK — カップルや友だちと一緒に読めます</p>
 
     <div class="pay-buttons">
       <a class="btn btn-gumroad" id="gumroadBtn" href="#" target="_blank" rel="noopener">カード · Apple Payで決済してコードを受け取る <span id="gumroadBtnPrice">（¥990）</span></a>
@@ -1239,9 +1242,9 @@ window.wolryeongTrack = function (name, data) {
 <script src="assets/js/calendar365.js?v=20261212j"></script>
 <script src="assets/js/printdoc.js?v=20261212j"></script>
 <script src="assets/js/pdfdoc.js?v=20261212j"></script>
-<script src="assets/js/config.js?v=20261212j"></script>
+<script src="assets/js/config.js?v=20261219a"></script>
 <script src="assets/js/share.js?v=20261212j"></script>
-<script src="assets/js/app.js?v=20261212j"></script>
+<script src="assets/js/app.js?v=20261219a"></script>
 <script src="assets/js/gunghap-content.js?v=20261212j"></script>
 <script src="assets/js/gunghap.js?v=20261212j"></script>
 <script src="assets/js/gunghap-ui.js?v=20261212j"></script>

@@ -1357,6 +1357,12 @@
     var saved = load();
     state.unlocked = isFreeOpen() || !!saved.unlocked;
 
+    /* 초기 로드: 결과 영역(#result, #ghResult)은 숨긴 채로 시작한다.
+       결과는 (1) 스텝 폼 제출(run), (2) 초대 링크(?a=…, gunghap-ui setView),
+       (3) 저장된 기존 세션(saved.input) 복원일 때만 연다. */
+    if ($('result')) $('result').hidden = true;
+    if ($('ghResult')) $('ghResult').hidden = true;
+
     if (window.CONFIG.contactEmail) {
       var footerInfo = '문의 <a href="mailto:' + window.CONFIG.contactEmail + '">' + window.CONFIG.contactEmail + '</a>';
       if (window.CONFIG.businessInfo) footerInfo += '<br>' + window.CONFIG.businessInfo;

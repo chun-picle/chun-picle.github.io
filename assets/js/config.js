@@ -52,7 +52,8 @@ var CONFIG = {
 
   /* ---- 문의 (비워두면 화면에서 숨김) ---- */
   contactEmail: 'wolryeong.saju@gmail.com',   // 월령 문의 전용 메일
-  businessInfo: '사업자 정보 준비 중'  // 상호·대표·사업자등록번호·통신판매업 신고번호
+  /* 사업자 정보는 비공개(개인정보 보호). 유료 결제는 해외 플랫폼 Gumroad를 통해 진행된다. */
+  businessInfo: '본 서비스의 유료 결제는 해외 플랫폼 Gumroad를 통해 진행되며, 결제·환불 조건은 Gumroad 약관을 따릅니다.'
 };
 
 if (typeof window !== 'undefined') { window.CONFIG = CONFIG; }
