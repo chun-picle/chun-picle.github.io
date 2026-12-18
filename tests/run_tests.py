@@ -101,7 +101,7 @@ run_js_suite("v5 다크·성별 티저·잡지 PDF (test_v5.js)",
 
 # 잠금 코드 보안: 데모 코드 흔적 제거 + 사용 횟수 제한 배선
 check_file("config.js 데모 코드 제거", "assets/js/config.js",
-           ["demoCode: ''", "accessCodes: []", "maxCodeUses: 3"], ["TEST2027"])
+           ["demoCode: ''", "accessCodes: []", "maxCodeUses: 1"], ["TEST2027"])
 check_file("app.js 사용 횟수 제한", "assets/js/app.js",
            ["increment_uses_count=true", "maxCodeUses", "최대 사용 횟수"], ["TEST2027"])
 check_file("index.html 데모 코드 안내 제거", "index.html",
@@ -207,25 +207,27 @@ check_file("share.js 카카오톡 페이로드", "assets/js/share.js",
 check_file("style.css 카카오톡 버튼 스타일", "assets/css/style.css",
            [".btn-kakao", "#FEE500", "#191919"])
 
-# 무료 오픈 모드 (2026-11-25): config 토글로 잠금/오픈을 갈아 끼운다
-check_file("config.js 무료 오픈 토글", "assets/js/config.js",
-           ["freeOpen: true", "freeOpen: false", "maxCodeUses: 3", "priceLabel: '4,900원'",
-            "gumroadVerifyUrl"])
-check_file("app.js 무료 오픈 배선", "assets/js/app.js",
-           ["function isFreeOpen()", "state.unlocked = isFreeOpen() || paidUnlocked",
-            "unlocked: paidUnlocked", "is-free-open", "isFreeOpen() || state.unlocked",
+# 유료 전환 (2026-12-19 00:00): config.freeOpen=false, 한국판 1키 1회·4,900원
+check_file("config.js 유료 전환 토글", "assets/js/config.js",
+           ["freeOpen: true", "freeOpen: false", "maxCodeUses: 1", "priceLabel: '4,900원'",
+            "gumroadVerifyUrl", "wolryeong-2027"])
+check_file("app.js 유료 잠금 배선", "assets/js/app.js",
+           ["function isFreeOpen()", "function isUnlocked()", "state.unlocked = isFreeOpen() || paidUnlocked",
+            "unlocked: paidUnlocked", "is-free-open", "isUnlocked()", "pdf_lock_click",
             "verifyGumroad"],
            ["demoCode: 'TEST2027'"])
-check_file("gunghap-ui.js 무료 오픈 배선", "assets/js/gunghap-ui.js",
+check_file("gunghap-ui.js 유료 잠금 배선", "assets/js/gunghap-ui.js",
            ["function isFreeOpen()", "state.unlocked = isFreeOpen() || savedUnlocked()",
             "is-free-open", "isFreeOpen() ? true : !state.unlocked", "openUnlockModal"])
 check_file("style.css 무료 오픈 숨김 규칙", "assets/css/style.css",
            ["html.is-free-open .section-title .tag", "html.is-free-open .premium .lock",
             "html.is-free-open .lock-skeleton", "html.is-free-open .gate-b",
             "html.is-free-open #ghCrossSell", ".free-open-note"])
-check_file("index.html 무료 오픈 안내", "index.html",
-           ["free-open-note", "오픈 기념", "리포트 전체 무료", "궁합 전체 무료"])
-check_file("terms.html 무료 기간 안내", "terms.html",
+check_file("index.html 유료 전환 안내", "index.html",
+           ["isAccessibleForFree\": false", "4,900원", "유료 리포트(4,900원)에 포함됩니다", "사주팔자 무료"],
+           ["오픈 기념", "지금 전 기능 무료", "리포트 전체 무료", "궁합 전체 무료"])
+check_file("terms.html 유료 요금 안내", "terms.html",
+           ["키 하나당 1회만 인증", "심층 리포트"],
            ["오픈 기념 기간", "모든 리포트를 무료"])
 
 # v3(2026-11-28): 고민 맞춤 처방 · 365일 캘린더 · PDF 소장용
@@ -304,7 +306,7 @@ check_file("robots.txt AI 봇 허용", "robots.txt",
             "Sitemap: https://wolryeong-saju.com/sitemap.xml", "llms.txt"])
 check_file("index.html 구조화 데이터", "index.html",
            ['"@type": "WebApplication"', '"@type": "FAQPage"', '"@type": "Organization"',
-            '"price": "0"', "priceCurrency", "href=\"guide/\""])
+            '"price": "4900"', '"isAccessibleForFree": false', "priceCurrency", "href=\"guide/\""])
 check_file("build_seo.py 가이드·llms 생성", "scripts/build_seo.py",
            ["GUIDE_SLUGS", "def render_guide(", "def render_guide_index(", "def render_llms(",
             "def render_robots(", "llms.txt", "guide_url(slug)"])
@@ -385,16 +387,16 @@ else:
     static_lines.append("FAIL | PDF 서체 서브셋 cmap 확인 실패")
     fail += 1
 
-# config.js를 그대로 실행해 freeOpen 값이 실제로 true인지 확인
+# config.js를 그대로 실행해 freeOpen 값이 실제로 false인지 확인 (유료 잠금 상태)
 free_ctx = quickjs.Context()
 free_ctx.eval(
     open(os.path.join(BASE, "assets", "js", "config.js"), encoding="utf-8").read()
-    + "\n;var __freeOpen = (typeof CONFIG !== 'undefined' && CONFIG.freeOpen === true);"
+    + "\n;var __freeOpen = (typeof CONFIG !== 'undefined' && CONFIG.freeOpen === false);"
 )
 if free_ctx.get("__freeOpen"):
-    static_lines.append("PASS | config.js freeOpen 값 = true (무료 오픈 상태)")
+    static_lines.append("PASS | config.js freeOpen 값 = false (유료 잠금 상태)")
 else:
-    static_lines.append("FAIL | config.js freeOpen 값이 true가 아닙니다")
+    static_lines.append("FAIL | config.js freeOpen 값이 false가 아닙니다")
     fail += 1
 
 if static_lines:

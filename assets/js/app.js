@@ -11,6 +11,9 @@
      config.js의 freeOpen 한 줄로 유료 잠금과 무료 오픈을 갈아 끼운다.
      true면 결제·라이선스 키 없이 심층 리포트 전체를 처음부터 그린다. */
   function isFreeOpen() { return !!(window.CONFIG && window.CONFIG.freeOpen); }
+  /* 유료 잠금 해제 여부 — 무료 오픈(freeOpen) 또는 라이선스 인증(state.unlocked).
+     심층 리포트·365일 캘린더·.ics·PDF·2인 궁합 전체가 이 값을 따른다. */
+  function isUnlocked() { return isFreeOpen() || !!state.unlocked; }
   if (isFreeOpen() && document.documentElement) {
     document.documentElement.classList.add('is-free-open');
   }
@@ -731,6 +734,7 @@
     });
 
     $('icsBtn').addEventListener('click', function () {
+      if (!isUnlocked()) { openModal('solo'); return; }
       if (!state.cal || !state.core || !state.report) return;
       var out = window.Calendar365.ics(state.core, state.report, { cal: state.cal });
       var blob = new Blob([out.text], { type: 'text/calendar;charset=utf-8' });
@@ -750,7 +754,10 @@
   /* ---------- PDF 소장용 문서 ---------- */
   function renderPrintDoc() {
     var box = $('printDoc');
-    if (!box || !window.PrintDoc || !state.core || !state.report) return;
+    if (!box) return;
+    /* PDF·인쇄 소장본은 유료 해제 후에만 조립한다 (잠금 상태 인쇄로 새지 않게) */
+    if (!isUnlocked()) { box.innerHTML = ''; return; }
+    if (!window.PrintDoc || !state.core || !state.report) return;
     var cn = null;
     try { cn = window.Concern.build(state.core, state.report, concernKey()); } catch (e) { cn = null; }
     box.innerHTML = window.PrintDoc.build({
@@ -817,8 +824,11 @@
   function applyLock() {
     var prem = $('premium');
     if (!prem) return;
-    var open = isFreeOpen() || state.unlocked;
+    var open = isUnlocked();
     prem.classList.toggle('is-locked', !open);
+    /* 결과 상단 PDF 버튼도 같은 잠금 상태로 통일 */
+    if ($('pdfBtn')) $('pdfBtn').textContent = open ? 'PDF 소장본 저장' : '🔒 PDF 소장본 저장 (유료)';
+    if ($('pdfActionNote')) $('pdfActionNote').hidden = open;
   }
 
   /* 라이선스 키 인증이 끝나면 그때 유료 리포트를 그린다 */
@@ -827,6 +837,13 @@
     applyLock();
     if (state.report) renderPremium(state.report);
   });
+
+  /* 결제 전에는 고민 선택을 바꿔도 유료 처방·PDF를 DOM에 조립하지 않는다 */
+  function refreshConcernIfUnlocked() {
+    if (!state.report || !isUnlocked()) return;
+    renderConcern(state.report);
+    renderPrintDoc();
+  }
 
   /* S1 하단 링크 — 이미 열려 있으면 리포트로, 아니면 결제 모달로 */
   if ($('soloReportLink')) {
@@ -845,8 +862,7 @@
     $('concernSelect').addEventListener('change', function () {
       state.concern = concernKey();
       if (state.report) {
-        renderConcern(state.report);
-        renderPrintDoc();
+        refreshConcernIfUnlocked();
         var saved = load();
         if (saved && saved.input) {
           saved.input.concern = state.concern;
@@ -864,6 +880,12 @@
   if ($('pdfBtn')) {
     $('pdfBtn').addEventListener('click', function () {
       if (!state.report) { toast('먼저 사주를 계산해 주세요.'); return; }
+      if (!isUnlocked()) {
+        track('pdf_lock_click', {});
+        toast('PDF 소장본은 유료 리포트에 포함됩니다.');
+        openModal('solo');
+        return;
+      }
       if (pdfBusy) return;
       if (!window.WolryeongPdf) {
         renderPrintDoc();
@@ -896,6 +918,9 @@
   /* 인쇄 직전에 소장용 문서를 다시 조립해 화면과 어긋나지 않게 한다 */
   window.addEventListener('beforeprint', function () {
     if (state.report) renderPrintDoc();
+  });
+  window.addEventListener('afterprint', function () {
+    if (!isUnlocked() && $('printDoc')) $('printDoc').innerHTML = '';
   });
 
   bindCalendar();

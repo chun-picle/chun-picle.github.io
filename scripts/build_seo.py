@@ -559,7 +559,7 @@ def cta_block(ctx, top=False):
     cls = "cta-block"
     return f"""<div class="{cls}">
   <a class="btn btn-primary btn-block" href="../#birthForm">{CTA_TEXT} <span class="btn-arrow">→</span></a>
-  <p class="cta-note">생년월일과 시각만 넣으면 절기 시각까지 계산한 8글자 원국으로 2027년 현금흐름·사업·계약·부동산 흐름과 돈이 새는 구멍까지 나옵니다. 지금은 오픈 기념으로 12개월 타이밍까지 전부 무료입니다.</p>
+  <p class="cta-note">생년월일과 시각만 넣으면 절기 시각까지 계산한 8글자 원국과 오행·일주 성격·2027년 총운 요약을 무료로 봅니다. 현금흐름·사업·계약·부동산 심층 리포트와 365일 캘린더·PDF는 4,900원입니다.</p>
 </div>"""
 
 
@@ -1209,7 +1209,7 @@ def guide_crumbs(label):
 def guide_cta(text="내 생년월일시로 2027년 재물 사주 전체 보기"):
     return f"""<div class="cta-block">
   <a class="btn btn-primary btn-block" href="../#birthForm">{esc(text)} <span class="btn-arrow">→</span></a>
-  <p class="cta-note">생년월일과 시각만 넣으면 절기 시각까지 계산한 여덟 글자로 2027년 현금흐름·사업·계약·부동산과 365일 재물운 캘린더까지 나옵니다. 지금은 오픈 기념으로 전부 무료입니다.</p>
+  <p class="cta-note">생년월일과 시각만 넣으면 절기 시각까지 계산한 여덟 글자 원국과 오행·일주 성격·2027년 총운 요약을 무료로 봅니다. 2027년 현금흐름·사업·계약·부동산 심층 리포트와 365일 재물운 캘린더(.ics)·PDF는 4,900원입니다.</p>
 </div>"""
 
 
@@ -1332,7 +1332,7 @@ def guide_changup(ctx):
         ("동업은 사주 궁합을 봐야 하나요?",
          "보면 도움이 됩니다. 다만 사주가 동업의 성패를 정하지는 않습니다. 월령의 2인 돈 궁합은 두 사람의 수익 시너지·계약 소통·현금 균형·안정·2027 공동재물 다섯 축을 계산하고, 약한 축에는 역할 분담·지분·정산 규칙을 처방으로 붙입니다. 결론은 늘 '룰을 문서로 남기라'는 쪽입니다."),
         ("리포트는 무료인가요?",
-         "지금은 오픈 기념으로 1인 재물 사주와 2인 돈 궁합 리포트 전체가 무료입니다. 생년월일과 시각을 넣으면 결제 없이 2027년 4대 영역, 고민 맞춤 처방, 12개월 타이밍, 365일 재물운 캘린더(.ics)와 PDF 소장용 저장까지 전부 열립니다."),
+         "사주팔자·오행 균형·일주 성격·2027년 총운 요약은 무료입니다. 2027년 4대 영역, 고민 맞춤 처방, 12개월 타이밍, 365일 재물운 캘린더(.ics), PDF 소장본과 2인 돈 궁합 전체는 4,900원이며, Gumroad 결제 후 받은 라이선스 키로 열립니다."),
     ]
 
     return {
@@ -1782,8 +1782,8 @@ def render_guide_index(ctx, guides):
 <section class="ilju-body">
   <h2 class="ilju-h2">바로 계산해 보기</h2>
   <div class="link-grid">
-    <a class="link-card" href="../#birthForm"><span class="lc-name">내 2027 재물 사주</span><span class="lc-sub">생년월일만 넣으면 무료</span></a>
-    <a class="link-card" href="../#ghForm"><span class="lc-name">2인 돈 궁합</span><span class="lc-sub">부부·동업 무료</span></a>
+    <a class="link-card" href="../#birthForm"><span class="lc-name">내 2027 재물 사주</span><span class="lc-sub">사주팔자 무료</span></a>
+    <a class="link-card" href="../#ghForm"><span class="lc-name">2인 돈 궁합</span><span class="lc-sub">총점 무료 · 전체 4,900원</span></a>
     <a class="link-card" href="../ilju/"><span class="lc-name">60갑자 일주 60편</span><span class="lc-sub">내 일주로 보기</span></a>
   </div>
 </section>
@@ -1814,7 +1814,7 @@ def render_llms(ctx):
         "2027 정미년(丁未年)의 돈·사업·계약·부동산 흐름을 네 갈래로 풀어 주는 한국어 웹 서비스입니다. "
         "결혼·부부·동업자 사이의 '돈 궁합'도 같은 산식으로 계산합니다. "
         "모든 계산은 서버 전송 없이 브라우저 안에서 이뤄지고, 외부 AI API나 유료 데이터를 쓰지 않습니다. "
-        "2026년 11월 기준 오픈 기념으로 리포트 전체가 무료입니다."
+        "사주팔자·오행·일주 성격·2027년 총운 요약은 무료이고, 심층 리포트·365일 재물운 캘린더(.ics)·PDF 소장본·2인 돈 궁합 전체는 4,900원(원화, Gumroad 결제)입니다."
     )
     L.append("")
     L.append("## 무엇을 제공하나")
@@ -1861,7 +1861,7 @@ def render_llms(ctx):
     L.append("천간 정(丁)은 작은 불, 지지 미(未)는 여름의 흙입니다. 새로 크게 벌이기보다 가진 것을 값으로 바꾸고 지키는 해로 읽습니다. 같은 해라도 내 일간에 따라 정(丁)이 재성·관성·식상·인성·비겁 중 어떤 십성으로 들어오는지가 달라집니다.")
     L.append("")
     L.append("### 무료인가요?")
-    L.append("2026년 11월 기준 오픈 기념으로 1인 재물 사주와 2인 돈 궁합 리포트 전체가 무료입니다. 결제 없이 365일 캘린더(.ics)와 PDF 저장까지 사용할 수 있습니다.")
+    L.append("사주팔자·오행·일주 성격·2027년 총운 요약은 무료입니다. 심층 리포트·365일 재물운 캘린더(.ics)·PDF 저장·2인 돈 궁합 전체는 4,900원이며, Gumroad에서 결제 후 받은 라이선스 키를 입력하면 열립니다.")
     L.append("")
     L.append("### 생년월일이 저장되나요?")
     L.append("아니요. 모든 계산은 브라우저 안에서 이뤄지고 서버로 전송되지 않습니다. 편의를 위해 마지막 입력과 열람 여부만 그 기기의 브라우저 저장소에 남습니다.")
